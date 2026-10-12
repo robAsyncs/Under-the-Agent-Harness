@@ -23,11 +23,15 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - id: pages
+        uses: actions/configure-pages@v5
       - run: npm ci
+      # Build for the path Pages actually serves from (e.g. /Under-the-Agent-Harness/).
       - run: npm run build
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}/
       # Pages has no server-side routing: serve the app for any unknown path so deep links work.
       - run: cp dist/index.html dist/404.html
-      - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
