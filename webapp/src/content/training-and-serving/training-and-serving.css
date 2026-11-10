@@ -1,0 +1,429 @@
+/* Topic 13: Training and Serving LLMs. Every class is prefixed with ts-. Tables reuse Topic 2's llm-table. */
+
+.ts-h3 {
+  margin: 32px 0 10px;
+  font-family: var(--serif);
+  font-size: 1.3125rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.ts-h3-first {
+  margin-top: 8px;
+}
+
+.ts-tabs-head {
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.ts-formula {
+  margin: 0 0 12px !important;
+  font-family: var(--serif);
+  font-size: 1.125rem !important;
+  line-height: 1.4 !important;
+}
+
+.ts-sliders {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+
+.ts-sliders .slider {
+  margin-left: 0;
+  flex-wrap: wrap;
+}
+
+.ts-sliders .slider input {
+  width: 160px;
+}
+
+.ts-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.ts-stats div {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.ts-stats dt {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ts-stats dd {
+  margin: 2px 0 0;
+  font-family: var(--serif);
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ts-bound {
+  font-size: 1rem !important;
+}
+
+@media (max-width: 520px) {
+  .ts-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Parallelism */
+
+.ts-gpus {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 560px) {
+  .ts-gpus {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.ts-gpu {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border-radius: 10px;
+  background: var(--surface-2);
+  font-size: 0.6875rem;
+  text-align: center;
+}
+
+.ts-gpu-name {
+  font-weight: 600;
+}
+
+.ts-gpu-mem {
+  position: relative;
+  width: 26px;
+  height: 64px;
+  border-radius: 4px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+  overflow: hidden;
+}
+
+.ts-gpu-mem span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--core);
+  transition: height 0.4s var(--ease);
+}
+
+.ts-gpu.over .ts-gpu-mem span {
+  background: #c2412d;
+}
+
+.ts-gpu-gb {
+  font-variant-numeric: tabular-nums;
+}
+
+.ts-gpu.over .ts-gpu-gb {
+  color: #c2412d;
+  font-weight: 600;
+}
+
+.ts-gpu-part {
+  font-family: var(--mono);
+  font-size: 0.625rem;
+  color: var(--muted);
+}
+
+/* Server boundary: tensor parallelism stays inside the box; the dashed line shows NVLink. */
+.ts-gpus-tp {
+  padding: 6px;
+  border: 1.5px dashed var(--accent);
+  border-radius: 14px;
+}
+
+.ts-proscons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.ts-proscons div {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.ts-proscons dt {
+  margin-bottom: 4px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ts-proscons dd {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+/* Serving */
+
+.ts-serve-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.ts-memory {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.ts-memory-label {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ts-memory-bar {
+  display: flex;
+  height: 18px;
+  border-radius: 5px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.ts-memory-bar.over {
+  box-shadow: inset 0 0 0 2px #c2412d;
+}
+
+.ts-mem-w,
+.ts-mem-kv {
+  height: 100%;
+  transition: width 0.35s var(--ease);
+}
+
+.ts-mem-w {
+  background: var(--core);
+}
+
+.ts-mem-kv {
+  background: var(--memory);
+}
+
+.ts-memory-bar.over .ts-mem-kv {
+  background: #c2412d;
+}
+
+.ts-memory-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+}
+
+.ts-key::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border-radius: 2px;
+  vertical-align: -1px;
+}
+
+.ts-key-w::before {
+  background: var(--core);
+}
+
+.ts-key-kv::before {
+  background: var(--memory);
+}
+
+.ts-oom {
+  margin: 0 !important;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem !important;
+  color: #c2412d;
+  background: color-mix(in srgb, #c2412d 10%, var(--surface));
+}
+
+/* Prefill and decode */
+
+.ts-pd {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.ts-pd-phase {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ts-pd-head {
+  font-family: var(--serif);
+  font-size: 1.0625rem;
+}
+
+.ts-pd-head em {
+  display: block;
+  font-family: var(--sans);
+  font-style: normal;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.ts-pd-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.ts-pd-pass {
+  width: 52px;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  color: var(--muted);
+}
+
+.ts-pd-arrow {
+  color: var(--muted);
+}
+
+.ts-tok {
+  padding: 2px 7px;
+  border-radius: 6px;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+}
+
+.ts-tok-prompt {
+  color: var(--core);
+  background: var(--core-bg);
+}
+
+.ts-tok-out {
+  color: var(--on-ink);
+  background: var(--accent);
+}
+
+.ts-tok-cache {
+  color: var(--memory);
+  background: var(--memory-bg);
+}
+
+/* Architecture */
+
+.ts-arch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 220px);
+  gap: 14px;
+  align-items: start;
+}
+
+@media (max-width: 620px) {
+  .ts-arch {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.ts-arch-stack {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.ts-arch-stack > li {
+  position: relative;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  font-size: 0.8125rem;
+}
+
+.ts-arch-stack > li + li::before {
+  content: '↓';
+  position: absolute;
+  top: -21px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--muted);
+}
+
+.ts-arch-stack > li:last-child {
+  border-color: var(--core);
+  background: var(--core-bg);
+}
+
+.ts-arch-stack strong {
+  display: block;
+  margin-bottom: 4px;
+  font-family: var(--serif);
+  font-size: 1.0625rem;
+  font-weight: 500;
+}
+
+.ts-arch-stack ul {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.ts-arch-side {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ts-arch-side li {
+  padding: 10px 12px;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.ts-table td:first-child {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .ts-table td:first-child {
+    white-space: normal;
+  }
+}

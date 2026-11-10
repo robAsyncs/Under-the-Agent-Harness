@@ -1,6 +1,7 @@
 import { ADVANCED_ARCHITECTURES_TERMS } from './advanced-architectures'
 import { AGENT_LOOP_TERMS } from './agent-loop'
 import { CORE_TERMS } from './core'
+import { EVALUATION_TERMS } from './evaluation'
 import { FRAMEWORKS_AND_PROTOCOLS_TERMS } from './frameworks-and-protocols'
 import { HOW_LLMS_WORK_TERMS } from './how-llms-work'
 import { LLM_APIS_TERMS } from './llm-apis'
@@ -8,6 +9,8 @@ import { MEMORY_AND_RAG_TERMS } from './memory-and-rag'
 import { MULTI_AGENT_TERMS } from './multi-agent'
 import { SAFETY_TERMS } from './safety'
 import { TOOL_USE_TERMS } from './tool-use'
+import { TRAINING_AND_SERVING_TERMS } from './training-and-serving'
+import { TRUST_AND_LEARNING_TERMS } from './trust-and-learning'
 import type { GlossaryEntry } from './types'
 
 export type { GlossaryEntry } from './types'
@@ -23,7 +26,10 @@ export const GLOSSARY = {
   ...ADVANCED_ARCHITECTURES_TERMS,
   ...MULTI_AGENT_TERMS,
   ...FRAMEWORKS_AND_PROTOCOLS_TERMS,
+  ...EVALUATION_TERMS,
   ...SAFETY_TERMS,
+  ...TRUST_AND_LEARNING_TERMS,
+  ...TRAINING_AND_SERVING_TERMS,
 } satisfies Record<string, GlossaryEntry>
 
 export type GlossaryId = keyof typeof GLOSSARY
@@ -39,5 +45,8 @@ export const TERMS_BY_TOPIC: Record<string, Record<string, GlossaryEntry>> = {
   'advanced-architectures': ADVANCED_ARCHITECTURES_TERMS,
   'multi-agent': MULTI_AGENT_TERMS,
   'frameworks-and-protocols': FRAMEWORKS_AND_PROTOCOLS_TERMS,
+  evaluation: EVALUATION_TERMS,
   safety: SAFETY_TERMS,
+  'trust-and-learning': TRUST_AND_LEARNING_TERMS,
+  'training-and-serving': TRAINING_AND_SERVING_TERMS,
 }
