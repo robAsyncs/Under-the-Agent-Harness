@@ -3,7 +3,17 @@
 An interactive visualizer for what an AI agent does under the hood: system prompt injection,
 user prompts, planning, tool use, the observe loop, memory and retrieval.
 
+The repo has two parts:
+
+| Folder | What |
+| --- | --- |
+| `webapp/` | The interactive site (Vite + React) |
+| `implementation/` | My own agent implementations |
+
+To run the site:
+
 ```bash
+cd webapp
 npm install
 npm run dev
 ```
@@ -22,6 +32,8 @@ Routing uses React Router with real paths, so the host must serve `index.html` f
 
 ## Where things live
 
+Paths below are inside `webapp/`.
+
 | Path | What |
 | --- | --- |
 | `src/router.tsx` | Route table |
@@ -33,4 +45,4 @@ Routing uses React Router with real paths, so the host must serve `index.html` f
 
 To add a scenario, create a file in `src/data/scenarios/` and add it to `SCENARIOS` in `index.ts`.
 
-See [TODO.md](TODO.md) for planned work (advanced concepts, live Claude API mode).
+See [TODO.md](TODO.md) for planned work (live Claude API mode, content gaps).
