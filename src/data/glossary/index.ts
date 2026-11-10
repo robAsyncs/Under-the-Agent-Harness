@@ -6,6 +6,7 @@ import { HOW_LLMS_WORK_TERMS } from './how-llms-work'
 import { LLM_APIS_TERMS } from './llm-apis'
 import { MEMORY_AND_RAG_TERMS } from './memory-and-rag'
 import { MULTI_AGENT_TERMS } from './multi-agent'
+import { SAFETY_TERMS } from './safety'
 import { TOOL_USE_TERMS } from './tool-use'
 import type { GlossaryEntry } from './types'
 
@@ -22,6 +23,7 @@ export const GLOSSARY = {
   ...ADVANCED_ARCHITECTURES_TERMS,
   ...MULTI_AGENT_TERMS,
   ...FRAMEWORKS_AND_PROTOCOLS_TERMS,
+  ...SAFETY_TERMS,
 } satisfies Record<string, GlossaryEntry>
 
 export type GlossaryId = keyof typeof GLOSSARY
@@ -37,4 +39,5 @@ export const TERMS_BY_TOPIC: Record<string, Record<string, GlossaryEntry>> = {
   'advanced-architectures': ADVANCED_ARCHITECTURES_TERMS,
   'multi-agent': MULTI_AGENT_TERMS,
   'frameworks-and-protocols': FRAMEWORKS_AND_PROTOCOLS_TERMS,
+  safety: SAFETY_TERMS,
 }
