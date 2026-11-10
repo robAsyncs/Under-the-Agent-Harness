@@ -390,6 +390,133 @@ export const CONCEPTS: Concept[] = [
       ],
     },
   },
+
+  // ─── Advanced ─────────────────────────────────────────────────
+  {
+    kind: 'subagent',
+    title: 'Subagent',
+    category: 'advanced',
+    summary: 'Handing a self-contained task to a second agent that works in its own context window.',
+    description:
+      'The orchestrator writes a brief and the harness starts a fresh agent loop with it: new system prompt, empty history, often a narrower set of tools. The subagent can read dozens of files or pages, but only its final summary comes back to the orchestrator, as an ordinary tool result. In a handoff, by contrast, the conversation itself moves to the other agent and does not come back.',
+    whyItMatters:
+      'Exploration is what fills a context window. A subagent spends 40k tokens searching so the orchestrator only pays for a 400-token answer. The cost is that anything left out of the brief or the summary is lost.',
+    example: {
+      steps: [
+        {
+          kind: 'subagent',
+          from: 'agent',
+          to: 'subagent',
+          label: 'spawn: "find every caller"',
+          note: 'The brief is all the subagent knows. It does not see the orchestrator’s history.',
+          payload: {
+            description: 'Find parseDate callers',
+            prompt:
+              'List every call site of parseDate in this repo. For each, give file:line and whether it already handles a thrown error. Reply in under 150 words.',
+            tools: ['grep', 'read_file'],
+          },
+        },
+        {
+          kind: 'subagent',
+          from: 'subagent',
+          to: 'agent',
+          label: 'summary (380 tokens)',
+          note: 'The subagent read 9 files (about 38k tokens). Only this comes back.',
+          payload:
+            '3 callers:\n- src/api/events.ts:42, no error handling\n- src/import/csv.ts:17, wrapped in try/catch\n- src/ui/DatePicker.tsx:88, no error handling',
+        },
+      ],
+    },
+  },
+  {
+    kind: 'reflection',
+    title: 'Reflection',
+    category: 'advanced',
+    summary: 'The model critiques its own draft against the goal, then revises it.',
+    description:
+      'Before answering, the harness asks the model to review what it produced: does it answer the original question, is anything claimed without evidence, did it skip a requirement? The critique goes back into context and the model writes a revised version. It works best when the critique can point at something concrete, like a failing test or an unmet requirement.',
+    whyItMatters:
+      'A first draft often looks finished while missing part of the request. A cheap review pass catches these gaps. Without outside feedback, though, a model can talk itself into or out of anything, so reflection is no substitute for running the tests.',
+    example: {
+      steps: [
+        {
+          kind: 'reflection',
+          from: 'llm',
+          to: 'llm',
+          label: 'critique draft',
+          note: 'The model checks its draft answer against the original request.',
+          payload:
+            'Request: "make it throw a clear error and update every caller".\nDraft covers parseDate and 2 callers but never mentions DatePicker.tsx.\n→ Revise: say that DatePicker now shows an inline error.',
+        },
+      ],
+    },
+  },
+  {
+    kind: 'guardrail',
+    title: 'Guardrail',
+    category: 'advanced',
+    summary: 'A check in the harness that inspects input, tool calls or output and can block them.',
+    description:
+      'Guardrails are plain code (or a small classifier model) that runs at fixed points in the loop: on the user’s message before the model sees it, on every tool call before it runs, and on the final answer before the user sees it. Each one can pass, rewrite (for example, redact an API key) or block.',
+    whyItMatters:
+      'The system prompt can ask the model to behave, but only the harness can enforce it. Prompt injection, a confused plan or a bad tool argument all end up as a tool call, and a guardrail is the last place to stop it.',
+    example: {
+      steps: [
+        {
+          kind: 'guardrail',
+          from: 'agent',
+          to: 'agent',
+          label: 'check tool call: block',
+          note: 'The model asked to read a secrets file. The harness refuses before anything runs.',
+          payload: {
+            tool: 'read_file',
+            input: { path: '.env' },
+            rule: 'deny paths matching .env*, *.pem, ~/.ssh/*',
+            decision: 'block',
+            returned_to_model: { type: 'tool_result', is_error: true, content: 'Blocked: .env is not readable.' },
+          },
+        },
+      ],
+    },
+  },
+  {
+    kind: 'approval',
+    title: 'Human-in-the-loop approval',
+    category: 'advanced',
+    summary: 'Pausing before a risky action until a person approves or rejects it.',
+    description:
+      'The harness sorts tools into safe ones that run freely, risky ones that need approval, and ones that are never allowed. When the model calls a risky tool, the loop stops, shows the user exactly what will happen, and waits. A rejection is sent back to the model as a tool result, ideally with the user’s reason, so it can try something else.',
+    whyItMatters:
+      'Writes, deletes, payments and messages are hard to undo. An approval step lets an agent move fast on reads while a person stays in charge of anything that changes the world.',
+    example: {
+      steps: [
+        {
+          kind: 'approval',
+          from: 'agent',
+          to: 'user',
+          label: 'approve edit_file?',
+          note: 'The loop is paused. Nothing has been written yet.',
+          payload: {
+            tool: 'edit_file',
+            path: 'src/api/events.ts',
+            diff: '-  const date = parseDate(body.date)\n+  const date = parseDate(body.date) // may throw',
+          },
+        },
+        {
+          kind: 'approval',
+          from: 'user',
+          to: 'agent',
+          label: 'reject: "return a 400"',
+          note: 'The rejection and reason go back to the model as a tool result.',
+          payload: {
+            type: 'tool_result',
+            is_error: true,
+            content: 'User rejected this edit: "Catch the error and return a 400, don\'t let it crash the handler."',
+          },
+        },
+      ],
+    },
+  },
 ]
 
 export const CONCEPT_BY_KIND = Object.fromEntries(CONCEPTS.map((c) => [c.kind, c])) as Record<

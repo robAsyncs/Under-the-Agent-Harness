@@ -153,7 +153,7 @@ export const coding: Scenario = {
       from: 'agent',
       to: 'tools',
       label: 'edit_file(src/date.ts)',
-      note: 'A write action. Many harnesses ask for human approval here (a future "human-in-the-loop" concept).',
+      note: 'A write action. Many harnesses ask for human approval here; the supervised coding agent scenario shows how.',
     },
     {
       kind: 'tool_result',

@@ -6,8 +6,7 @@ import type { ActionKind, Category } from '../types'
 import { Payload } from './Payload'
 import { Timeline } from './Timeline'
 
-const GROUPS: Category[] = ['core', 'planning', 'memory']
-const ADVANCED_PREVIEW = ['Subagents / handoff', 'Reflection', 'Guardrails', 'Human-in-the-loop']
+const GROUPS: Category[] = ['core', 'planning', 'memory', 'advanced']
 
 export function Explorer({ selected }: { selected: ActionKind }) {
   const concept = CONCEPT_BY_KIND[selected]
@@ -34,16 +33,6 @@ export function Explorer({ selected }: { selected: ActionKind }) {
             ))}
           </div>
         ))}
-        <div className="concept-group cat-advanced">
-          <h4>
-            {CATEGORIES.advanced.label} <span className="soon">soon</span>
-          </h4>
-          {ADVANCED_PREVIEW.map((label) => (
-            <button key={label} type="button" disabled>
-              {label}
-            </button>
-          ))}
-        </div>
       </nav>
 
       <article className={`concept cat-${concept.category}`}>

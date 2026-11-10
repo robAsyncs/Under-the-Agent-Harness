@@ -19,7 +19,8 @@
   --planning-bg: #f7e8df;
   --memory: #5b7a3e;
   --memory-bg: #e9efdf;
-  --advanced: #8b8a84;
+  --advanced: #7a5a9e;
+  --advanced-bg: #eee8f4;
 
   --radius: 20px;
   --radius-sm: 12px;
@@ -59,6 +60,8 @@
     --planning-bg: #3b2a20;
     --memory: #a3c27e;
     --memory-bg: #2a3322;
+    --advanced: #b9a0dc;
+    --advanced-bg: #2f2838;
   }
 }
 
@@ -141,7 +144,7 @@ button:focus-visible {
 }
 .cat-advanced {
   --cat: var(--advanced);
-  --cat-bg: var(--surface-2);
+  --cat-bg: var(--advanced-bg);
 }
 
 .badge {
@@ -645,12 +648,12 @@ button:focus-visible {
 
 .timeline-lanes,
 .timeline-body {
-  min-width: 620px;
+  min-width: 720px;
 }
 
 .timeline-lanes {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   position: sticky;
   top: 0;
   z-index: 2;
@@ -1306,16 +1309,6 @@ button:focus-visible {
   box-shadow:
     0 0 0 1px var(--border),
     0 1px 3px rgb(0 0 0 / 0.04);
-}
-
-.soon {
-  font-size: 0.625rem;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  text-transform: none;
-  padding: 1px 7px;
-  border-radius: 999px;
-  border: 1px solid var(--border-strong);
 }
 
 .concept {

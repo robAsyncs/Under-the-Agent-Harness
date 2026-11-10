@@ -1,19 +1,5 @@
 # TODO
 
-## Advanced concepts (4th category)
-
-Add these as new `ActionKind`s in `src/types.ts`, a new `'advanced'` `Category`, entries in
-`src/data/concepts.ts`, and remove the disabled placeholders in `src/components/Explorer.tsx`.
-
-- [ ] **Subagents / multi-agent handoff**: orchestrator spawns a subagent with its own context
-      window, receives only its summary back. Probably needs a new lane (or nested timeline).
-- [ ] **Reflection / self-correction**: the model critiques its own draft and revises it.
-- [ ] **Guardrails**: input/output checks in the harness (block PII, refuse unsafe tool calls).
-- [ ] **Human-in-the-loop approval**: pause before a risky tool call (e.g. `edit_file` in the
-      coding scenario) and wait for the user to approve or reject.
-- [ ] Add a scenario that shows these together (e.g. coding agent that asks for approval before
-      editing, and delegates a search to a subagent).
-
 ## Live mode (real Claude API)
 
 - [ ] Decide where the API key lives. Recommended: a small local Node/Express proxy that reads
@@ -25,3 +11,30 @@ Add these as new `ActionKind`s in `src/types.ts`, a new `'advanced'` `Category`,
       `ContextWindow` render live runs unchanged.
 - [ ] Show real token usage from the API response in the context window meter.
 - [ ] UI: "Simulated / Live" toggle + free-text prompt input.
+
+## Content gaps
+
+Topics and sections the outline leaves out or only mentions in passing.
+
+- [ ] **Agent Skills / progressive disclosure**: loading instructions and scripts only when a task
+      needs them. Today the only related mention is Voyager's skill library (Topics 6 and 7).
+- [ ] **Context engineering**: named in Topics 5 and 6 but never taught. A section that ties
+      compaction, tool-result trimming, subagents and retrieval together under one context budget.
+- [ ] **Extended thinking in the API**: Topic 2 explains reasoning models, but nothing shows how to
+      enable thinking, set its budget, or pass thinking blocks back during tool use.
+- [ ] **Server-side tools**: code execution, web search and tool search, which run on the
+      provider's side instead of in the harness. Contrast with the client-side tools in Topic 4.
+- [ ] **Shipping an agent to users**: streaming progress to a UI, showing tool calls, letting users
+      interrupt, auth, and per-user cost limits. The final project asks learners to deploy, but no
+      topic covers how.
+- [ ] **When the agent decides to stop (Topic 5)**: the stopping-conditions list covers the
+      harness side (`end_turn`, `max_iterations`, budget, repeated errors), but not how the model
+      itself judges it has enough. Cover deciding whether another search would change the answer
+      (diminishing returns, new results repeating old ones), checking the result against the
+      original question, prompting for an explicit "done" criterion, and the two failure modes:
+      stopping too early on a partial answer vs. searching forever.
+- [ ] **Grep / agentic search**: how coding agents find code with `grep`, glob and file reads
+      in a loop instead of a vector index. Contrast with RAG in Topic 6: no embeddings to keep
+      fresh, exact matches, but more tool calls and tokens per search. Cover regex basics, narrowing
+      by path and file type, and why it is a good job for a subagent.
+- [ ] **Voice and realtime agents** (optional): mentioned once, never covered.

@@ -6,9 +6,10 @@ export const LANES: { id: LaneId; label: string; hint: string }[] = [
   { id: 'llm', label: 'LLM', hint: 'The model: it only reads and writes text' },
   { id: 'tools', label: 'Tools', hint: 'Functions the agent can execute' },
   { id: 'memory', label: 'Memory', hint: 'Long-term storage and vector search' },
+  { id: 'subagent', label: 'Subagent', hint: 'A second agent with its own fresh context window' },
 ]
 
-export const CATEGORIES: Record<Category | 'advanced', { label: string; blurb: string }> = {
+export const CATEGORIES: Record<Category, { label: string; blurb: string }> = {
   core: {
     label: 'Core loop',
     blurb: 'The minimum an agent needs: instructions, a request, and a model that answers.',
@@ -23,7 +24,7 @@ export const CATEGORIES: Record<Category | 'advanced', { label: string; blurb: s
   },
   advanced: {
     label: 'Advanced',
-    blurb: 'Subagents, reflection, guardrails, human-in-the-loop. Coming soon (see TODO.md).',
+    blurb: 'Delegating to subagents, critiquing your own work, checks in the harness, and pausing for a human.',
   },
 }
 

@@ -23,5 +23,6 @@ export const multiAgent: Topic = {
     { title: 'Agent2Agent (A2A) Protocol', url: 'https://a2a-protocol.org/' },
   ],
   project: 'A research agent where an orchestrator splits a question into subtopics, sends worker agents to research each, and combines the findings into a report.',
-  concepts: ['planning'],
+  scenarios: ['supervised'],
+  concepts: ['planning', 'subagent'],
 }

@@ -25,6 +25,6 @@ export const advancedArchitectures: Topic = {
     { title: 'METR, "Measuring AI Ability to Complete Long Tasks" (2025)', url: 'https://arxiv.org/abs/2503.14499' },
   ],
   project: 'A long-running agent that keeps its plan in a file, checkpoints after every step, resumes after a crash, and asks for approval before risky actions.',
-  scenarios: ['trip'],
-  concepts: ['planning'],
+  scenarios: ['trip', 'supervised'],
+  concepts: ['planning', 'reflection', 'approval'],
 }

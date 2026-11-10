@@ -1,8 +1,8 @@
 import type { ComponentType } from 'react'
 
-export type LaneId = 'user' | 'agent' | 'llm' | 'tools' | 'memory'
+export type LaneId = 'user' | 'agent' | 'llm' | 'tools' | 'memory' | 'subagent'
 
-export type Category = 'core' | 'planning' | 'memory'
+export type Category = 'core' | 'planning' | 'memory' | 'advanced'
 
 export type ActionKind =
   // core loop
@@ -22,6 +22,11 @@ export type ActionKind =
   | 'memory_write'
   | 'retrieval'
   | 'context_management'
+  // advanced
+  | 'subagent'
+  | 'reflection'
+  | 'guardrail'
+  | 'approval'
 
 /** A message that ends up in the model's context window. */
 export interface ContextEntry {

@@ -24,5 +24,5 @@ export const agentLoop: Topic = {
   ],
   project: 'A from-scratch agent that can answer multi-step questions using web search and a calculator.',
   scenarios: ['weather', 'coding'],
-  concepts: ['planning', 'reasoning', 'observe'],
+  concepts: ['planning', 'reasoning', 'observe', 'reflection'],
 }
