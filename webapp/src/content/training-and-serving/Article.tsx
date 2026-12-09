@@ -4,9 +4,23 @@ import { Code } from '../llm-apis/Code'
 import '../llm-apis/llm-apis.css'
 import '../how-llms-work/how-llms-work.css'
 import './training-and-serving.css'
-import { PrefillDecode, ServingArchitecture, TechniquesTable } from './Diagrams'
+import { BatchingDemo } from './BatchingDemo'
+import { BreakEvenDemo } from './BreakEvenDemo'
+import { CheckpointDemo } from './CheckpointDemo'
+import {
+  BytesPerParam,
+  ClusterShape,
+  DataFunnel,
+  PrefillDecode,
+  RlLoop,
+  ServingArchitecture,
+  TechniquesTable,
+} from './Diagrams'
+import { PagedDemo } from './PagedDemo'
 import { ParallelismDemo } from './ParallelismDemo'
+import { PipelineDemo } from './PipelineDemo'
 import { ServingDemo } from './ServingDemo'
+import { SpeculativeDemo } from './SpeculativeDemo'
 import { TrainingCostDemo } from './TrainingCostDemo'
 
 const FSDP = `
@@ -115,6 +129,9 @@ export function TrainingAndServingArticle() {
           in parallel. Data quality turns out to matter as much as quantity: filtering out low-quality pages lets a
           model reach the same quality with fewer tokens.
         </p>
+        <Figure caption="From raw crawl to training shards. Bar widths show the shape of the funnel, not measured sizes.">
+          <DataFunnel />
+        </Figure>
         <h3 className="ts-h3">The hardware</h3>
         <p>
           Frontier training runs on clusters of accelerators: NVIDIA GPUs such as the H100, Google’s TPUs, and
@@ -124,6 +141,9 @@ export function TrainingAndServingArticle() {
           NVLink. Meta trained Llama 3 405B on up to 16,000 H100s at once. The cluster’s shape, fast inside a
           server and slower between servers, decides how the work gets split.
         </p>
+        <Figure caption="H100 figures, drawn to scale. Each step out from the chip is several times slower, so the chattiest work stays closest to it.">
+          <ClusterShape />
+        </Figure>
       </ArticleSection>
 
       <ArticleSection n={2} title="Splitting the work">
@@ -132,9 +152,12 @@ export function TrainingAndServingArticle() {
           early. With <Term id="mixed-precision">mixed precision</Term> (Micikevicius et al., 2017) and the Adam
           optimizer, each parameter needs about 16 bytes: 16-bit weights and gradients, plus a 32-bit master copy
           of the weights and two 32-bit optimizer values. A 70B model needs over a terabyte before counting the
-          activations stored for the backward pass. There are four ways to split it, and large runs use all of
-          them at once:
+          activations stored for the backward pass.
         </p>
+        <Figure caption="Training state per parameter with mixed precision and Adam. Only the first 2 bytes are needed to serve the model afterwards.">
+          <BytesPerParam />
+        </Figure>
+        <p>There are four ways to split it, and large runs use all of them at once:</p>
         <Figure>
           <ParallelismDemo />
         </Figure>
@@ -149,6 +172,14 @@ export function TrainingAndServingArticle() {
           parallelism</Term> (GPipe, Huang et al., 2018) gives each group of GPUs a range of layers and streams
           micro-batches through them.
         </p>
+        <p>
+          Pipelines have a catch: a stage can’t start until the one before it hands over its output, so at the start
+          and end of every batch some GPUs sit waiting. Splitting the batch into more micro-batches shrinks that
+          wait:
+        </p>
+        <Figure>
+          <PipelineDemo />
+        </Figure>
         <p>
           Llama 3 405B combined four kinds: tensor parallelism inside each server, pipeline parallelism across
           servers, sharded data parallelism across groups of servers, and context parallelism to split very long
@@ -177,12 +208,18 @@ export function TrainingAndServingArticle() {
           the loss as well as the hardware: a sudden loss spike, often from bad data or numerical overflow, means
           rolling back to a checkpoint and skipping the batch that caused it.
         </p>
+        <Figure>
+          <CheckpointDemo />
+        </Figure>
         <p>
           Post-training (Topic 2) adds its own infrastructure. Reinforcement learning needs the model to generate
           many attempts at each prompt, which are scored and then trained on, so an RL setup runs an inference engine
           and a training job side by side and keeps copying the latest weights between them. Generating those
           attempts is often most of the cost, which is one reason inference speed matters even for training.
         </p>
+        <Figure caption="Reinforcement learning infrastructure: an inference engine and a trainer, with weights copied between them every round.">
+          <RlLoop />
+        </Figure>
       </ArticleSection>
 
       <ArticleSection n={4} title="Inference">
@@ -232,6 +269,18 @@ export function TrainingAndServingArticle() {
           a small model draft tokens that the large one verifies several at a time, with exactly the same output.
           The prompt caching you used in Topic 3 is the provider keeping your prefix’s KV cache between requests.
         </p>
+        <p>Three of these are easiest to understand by watching them. Continuous batching keeps every slot in the batch busy:</p>
+        <Figure>
+          <BatchingDemo />
+        </Figure>
+        <p>PagedAttention lets more conversations share the same memory:</p>
+        <Figure>
+          <PagedDemo />
+        </Figure>
+        <p>And speculative decoding gets several tokens out of one pass of the large model:</p>
+        <Figure>
+          <SpeculativeDemo />
+        </Figure>
         <Figure>
           <TechniquesTable />
         </Figure>
@@ -282,6 +331,9 @@ export function TrainingAndServingArticle() {
           GPUs across thousands of customers. For most agents, especially early on, an API is cheaper, faster to
           build on and runs better models. The point of this topic is that you know what you are paying for.
         </p>
+        <Figure>
+          <BreakEvenDemo />
+        </Figure>
         <Callout label="Checkpoint: why can a GPU serving one user produce ~30 tokens per second, but serve 64 users at nearly the same speed each?">
           <p>
             Because decoding is limited by memory bandwidth, not by math. Every decode step has to read all the
