@@ -7,6 +7,7 @@ import { HOW_LLMS_WORK_TERMS } from './how-llms-work'
 import { LLM_APIS_TERMS } from './llm-apis'
 import { MEMORY_AND_RAG_TERMS } from './memory-and-rag'
 import { MULTI_AGENT_TERMS } from './multi-agent'
+import { RECURSIVE_SELF_IMPROVEMENT_TERMS } from './recursive-self-improvement'
 import { SAFETY_TERMS } from './safety'
 import { TOOL_USE_TERMS } from './tool-use'
 import { TRAINING_AND_SERVING_TERMS } from './training-and-serving'
@@ -30,6 +31,7 @@ export const GLOSSARY = {
   ...SAFETY_TERMS,
   ...TRUST_AND_LEARNING_TERMS,
   ...TRAINING_AND_SERVING_TERMS,
+  ...RECURSIVE_SELF_IMPROVEMENT_TERMS,
 } satisfies Record<string, GlossaryEntry>
 
 export type GlossaryId = keyof typeof GLOSSARY
@@ -49,4 +51,5 @@ export const TERMS_BY_TOPIC: Record<string, Record<string, GlossaryEntry>> = {
   safety: SAFETY_TERMS,
   'trust-and-learning': TRUST_AND_LEARNING_TERMS,
   'training-and-serving': TRAINING_AND_SERVING_TERMS,
+  'recursive-self-improvement': RECURSIVE_SELF_IMPROVEMENT_TERMS,
 }

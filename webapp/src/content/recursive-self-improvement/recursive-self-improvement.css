@@ -1,0 +1,945 @@
+/* Topic 14: Recursive Self-Improvement. Every class is prefixed with rsi-. */
+
+.rsi-h3 {
+  margin: 32px 0 10px;
+  font-family: var(--serif);
+  font-size: 1.3125rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.rsi-head {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.rsi-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.rsi-check input {
+  accent-color: var(--accent);
+}
+
+.rsi-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+}
+
+.rsi-stats div {
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.rsi-stats dt {
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.rsi-stats dd {
+  margin: 2px 0 0;
+  font-family: var(--serif);
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.rsi-grid {
+  stroke: var(--border);
+}
+
+.rsi-axis {
+  font-size: 10px;
+  fill: var(--muted);
+}
+
+/* Ladder: what the loop is allowed to change */
+
+.rsi-ladder {
+  list-style: none;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 0;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 6px;
+}
+
+.rsi-ladder li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 4px 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border-left: 3px solid var(--core);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.rsi-ladder li.meta {
+  border-left-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface-2));
+}
+
+.rsi-ladder .rsi-rung {
+  grid-row: span 2;
+  align-self: center;
+  font-family: var(--serif);
+  font-size: 1.125rem;
+  color: var(--muted);
+}
+
+.rsi-ladder strong {
+  font-weight: 600;
+}
+
+.rsi-ladder span:last-child {
+  color: var(--muted);
+}
+
+/* Compounding demo */
+
+.rsi-c {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 210px;
+  gap: 16px;
+  align-items: center;
+}
+
+@media (max-width: 560px) {
+  .rsi-c {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.rsi-c-chart {
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+  justify-self: center;
+}
+
+.rsi-c-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.rsi-c-side .slider {
+  margin: 0;
+  flex-wrap: wrap;
+}
+
+.rsi-c-fixed,
+.rsi-c-rec {
+  fill: none;
+  stroke-width: 2.5;
+}
+
+.rsi-c-fixed {
+  stroke: var(--core);
+}
+
+.rsi-c-rec {
+  stroke: var(--accent);
+}
+
+.rsi-c-ceiling {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+
+.rsi-c-fixed-text {
+  color: var(--core);
+}
+
+.rsi-c-rec-text {
+  color: var(--accent);
+}
+
+.rsi-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0 !important;
+  font-size: 0.75rem !important;
+  color: var(--muted);
+}
+
+.rsi-legend span::before {
+  content: '';
+  display: inline-block;
+  width: 14px;
+  height: 0;
+  margin-right: 6px;
+  vertical-align: middle;
+  border-top: 2.5px solid currentColor;
+}
+
+.rsi-legend .fixed::before {
+  border-color: var(--core);
+}
+
+.rsi-legend .rec::before {
+  border-color: var(--accent);
+}
+
+.rsi-legend .ceil::before {
+  border-top: 1.5px dashed var(--ink);
+}
+
+/* Goodhart demo */
+
+.rsi-g {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+@media (max-width: 560px) {
+  .rsi-g {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.rsi-g-chart {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  justify-self: center;
+}
+
+.rsi-g-dev,
+.rsi-g-held {
+  fill: none;
+  stroke-width: 2.5;
+  transition: d 0.4s var(--ease);
+}
+
+.rsi-g-dev {
+  stroke: var(--accent);
+}
+
+.rsi-g-held {
+  stroke: var(--core);
+}
+
+.rsi-g-dev-dot {
+  fill: var(--accent);
+}
+
+.rsi-g-held-dot {
+  fill: var(--core);
+}
+
+.rsi-g-dev-text {
+  color: var(--accent);
+}
+
+.rsi-g-held-text {
+  color: var(--core);
+}
+
+.rsi-g-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.rsi-g-log li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: center;
+  padding: 5px 8px;
+  border-radius: 8px;
+  font-size: 0.8125rem;
+  background: var(--surface-2);
+}
+
+.rsi-g-log li.rejected,
+.rsi-g-log li.blocked {
+  opacity: 0.55;
+}
+
+.rsi-g-log li.rejected span:nth-child(2),
+.rsi-g-log li.blocked span:nth-child(2) {
+  text-decoration: line-through;
+}
+
+.rsi-g-gen {
+  font-size: 0.6875rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.rsi-g-status {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.rsi-g-status.kept {
+  color: var(--memory);
+  background: var(--memory-bg);
+}
+
+.rsi-g-status.rejected {
+  color: var(--muted);
+  background: var(--surface);
+}
+
+.rsi-g-status.blocked {
+  color: var(--planning);
+  background: var(--planning-bg);
+}
+
+/* Shared bits for the diagrams below */
+
+.rsi-arrowhead {
+  fill: var(--muted);
+}
+
+.rsi-arrowhead.rsi-self {
+  fill: var(--accent);
+}
+
+.rsi-bad {
+  color: var(--planning);
+}
+
+.rsi-legend .dot::before {
+  width: 9px;
+  height: 9px;
+  border: 0;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.rsi-legend .dot.idea::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--muted);
+}
+
+.rsi-legend .plain::before {
+  display: none;
+}
+
+.rsi-legend .dot.fixed::before {
+  background: var(--core);
+}
+
+.rsi-legend .dot.recursive::before,
+.rsi-legend .dot.changes::before,
+.rsi-legend .dot.win::before {
+  background: var(--accent);
+}
+
+.rsi-legend .dot.kept::before {
+  background: var(--ink);
+}
+
+.rsi-legend .real::before {
+  border-top: 1.5px dashed var(--ink);
+}
+
+.rsi-legend .model::before {
+  border-top-width: 8px;
+  border-color: var(--core);
+}
+
+.rsi-legend .safe::before {
+  border-color: var(--planning);
+}
+
+/* The loop */
+
+.rsi-loop {
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.rsi-loop-arc {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+
+.rsi-loop-arc.dashed {
+  stroke-dasharray: 3 3;
+}
+
+.rsi-loop-step {
+  fill: var(--surface-2);
+  stroke: var(--border-strong);
+}
+
+.rsi-loop-title {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--text);
+}
+
+.rsi-loop-sub,
+.rsi-loop-core-sub {
+  font-size: 10px;
+  fill: var(--muted);
+}
+
+.rsi-loop-core {
+  fill: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.rsi-loop-core-title {
+  font-family: var(--serif);
+  font-size: 14px;
+  fill: var(--text);
+}
+
+/* Timeline */
+
+.rsi-tl {
+  list-style: none;
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 0;
+}
+
+.rsi-tl li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px 14px minmax(0, 1fr);
+  gap: 12px;
+  padding-bottom: 14px;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.rsi-tl li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  left: calc(44px + 12px + 6px);
+  top: 16px;
+  bottom: 0;
+  border-left: 2px solid var(--border-strong);
+}
+
+.rsi-tl-year {
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  text-align: right;
+}
+
+.rsi-tl-dot {
+  width: 12px;
+  height: 12px;
+  margin-top: 3px;
+  border-radius: 50%;
+  background: var(--core);
+}
+
+.rsi-tl li.idea .rsi-tl-dot {
+  background: var(--surface);
+  border: 2px solid var(--muted);
+}
+
+.rsi-tl li.recursive .rsi-tl-dot {
+  background: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.rsi-tl li div {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.rsi-tl li span:last-child {
+  color: var(--muted);
+}
+
+.rsi-tl-legend {
+  justify-content: center;
+  margin-top: 6px !important;
+}
+
+/* Who improves whom */
+
+.rsi-it {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+  animation: rsi-fade 0.3s var(--ease);
+}
+
+@media (max-width: 640px) {
+  .rsi-it {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@keyframes rsi-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.rsi-it-graph {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.rsi-it-edge {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+
+.rsi-it-edge.dashed {
+  stroke-dasharray: 4 3;
+}
+
+.rsi-it-self {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+
+.rsi-it-label {
+  font-size: 9.5px;
+  fill: var(--muted);
+}
+
+.rsi-it-label.rsi-self {
+  fill: var(--accent);
+  font-weight: 600;
+}
+
+.rsi-it-node rect {
+  fill: var(--surface-2);
+  stroke: var(--border-strong);
+}
+
+.rsi-it-node.fixed rect {
+  fill: var(--core-bg);
+  stroke: var(--core);
+}
+
+.rsi-it-node.changes rect {
+  fill: color-mix(in srgb, var(--accent) 12%, var(--surface));
+  stroke: var(--accent);
+}
+
+.rsi-it-node.store rect {
+  stroke-dasharray: 3 2;
+}
+
+.rsi-it-node text {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--text);
+}
+
+.rsi-it-legend {
+  justify-content: center;
+  margin-top: 6px !important;
+}
+
+.rsi-it-level {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--core);
+  background: var(--core-bg);
+}
+
+.rsi-it-level.rec {
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+}
+
+.rsi-it-dl {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+}
+
+.rsi-it-dl dt {
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.rsi-it-dl dd {
+  margin: 2px 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+}
+
+/* Archive vs hill-climb */
+
+.rsi-ar-step {
+  display: flex;
+  gap: 6px;
+}
+
+.rsi-ar-step .pill:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.rsi-ar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+@media (max-width: 560px) {
+  .rsi-ar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.rsi-ar-panel {
+  padding: 10px 12px 4px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.rsi-ar-title {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8125rem;
+}
+
+.rsi-ar-title span {
+  color: var(--muted);
+}
+
+.rsi-ar-title em {
+  font-style: normal;
+  font-family: var(--serif);
+  font-size: 1rem;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.rsi-ar-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.rsi-ar-edge {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+
+.rsi-ar-edge.rejected {
+  stroke-dasharray: 2 3;
+  opacity: 0.6;
+}
+
+.rsi-ar-edge.win {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.rsi-ar-node {
+  fill: var(--ink);
+  stroke: var(--surface-2);
+  stroke-width: 1.5;
+}
+
+.rsi-ar-node.win {
+  fill: var(--accent);
+}
+
+.rsi-ar-x {
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--planning);
+}
+
+/* Diminishing returns */
+
+.rsi-dr-chart {
+  display: block;
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+  margin: 0 auto;
+}
+
+.rsi-dr-bar {
+  fill: var(--core);
+}
+
+.rsi-dr-bar.lost {
+  fill: var(--border-strong);
+}
+
+.rsi-dr-noise {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+
+/* Drift */
+
+.rsi-d-safety {
+  fill: none;
+  stroke: var(--planning);
+  stroke-width: 2.5;
+}
+
+.rsi-d-safety-text {
+  color: var(--memory);
+}
+
+/* Collapse */
+
+.rsi-col-bar {
+  fill: var(--core);
+  transition:
+    y 0.3s var(--ease),
+    height 0.3s var(--ease);
+}
+
+.rsi-col-bar.rare {
+  fill: var(--accent);
+}
+
+.rsi-col-real {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.rsi-col-tail {
+  fill: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+
+/* Checker boundary */
+
+.rsi-cb {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.2fr);
+  gap: 12px;
+  align-items: center;
+}
+
+@media (max-width: 640px) {
+  .rsi-cb {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rsi-cb-mid {
+    flex-direction: row !important;
+    justify-content: center;
+  }
+}
+
+.rsi-cb-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+}
+
+.rsi-cb-box.inside {
+  border: 1.5px dashed var(--accent);
+  background: color-mix(in srgb, var(--accent) 6%, var(--surface));
+}
+
+.rsi-cb-box.outside {
+  border: 1.5px solid var(--core);
+  background: var(--core-bg);
+}
+
+.rsi-cb-head {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.inside .rsi-cb-head {
+  color: var(--accent);
+}
+
+.outside .rsi-cb-head {
+  color: var(--core);
+}
+
+.rsi-cb ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rsi-cb li {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+.rsi-cb li strong {
+  font-weight: 600;
+}
+
+.rsi-cb li span,
+.rsi-cb-foot {
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.rsi-cb-mid {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  font-size: 0.75rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.rsi-cb-mid em {
+  font-style: normal;
+  opacity: 0.8;
+}
+
+/* One generation, step by step */
+
+.rsi-flow {
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.rsi-flow ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.rsi-flow li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.rsi-flow li:not(:last-child)::after {
+  content: '↓';
+  position: absolute;
+  left: 20px;
+  bottom: -18px;
+  font-size: 0.75rem;
+  line-height: 18px;
+  color: var(--muted);
+}
+
+.rsi-flow li > div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border-left: 3px solid var(--core);
+  background: var(--surface-2);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.rsi-flow li.gate > div {
+  border-left-color: var(--planning);
+}
+
+.rsi-flow li.recursive > div {
+  border-left-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--surface-2));
+}
+
+.rsi-flow li.human > div {
+  border-left-color: var(--memory);
+  background: var(--memory-bg);
+}
+
+.rsi-flow li span {
+  color: var(--muted);
+}
+
+.rsi-flow code {
+  align-self: flex-start;
+  margin-top: 2px;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  color: var(--muted);
+}
+
+.rsi-flow-fail {
+  flex: none;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--planning) !important;
+  background: var(--planning-bg);
+}
+
+.rsi-flow-loop {
+  margin: 10px 0 14px !important;
+  font-size: 0.8125rem !important;
+  color: var(--accent);
+  text-align: center;
+}
