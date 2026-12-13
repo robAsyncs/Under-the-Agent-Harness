@@ -37,6 +37,16 @@ export const SAFETY_TERMS = {
     definition:
       'Give each tool and credential only the access its job needs: read-only where reading is enough, one folder instead of the disk, one API scope instead of all of them.',
   },
+  'agent-identity': {
+    term: 'Agent identity',
+    definition:
+      'A distinct identity for each agent, and often each run, so its credentials, permissions, rate limits and log entries are its own rather than borrowed from a user or shared with other agents.',
+  },
+  'jit-access': {
+    term: 'Just-in-time access',
+    definition:
+      'Granting a permission only when a task needs it: narrow in scope, for one run, expiring after minutes. The opposite of standing access, where permissions are held all the time.',
+  },
   guardrail: {
     term: 'Guardrail',
     definition:
