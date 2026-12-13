@@ -438,6 +438,26 @@ button:focus-visible {
   }
 }
 
+/* Four sections don't fit beside the wordmark on a phone: shrink the tabs further. */
+@media (max-width: 440px) {
+  .nav-inner {
+    gap: 8px;
+  }
+  .wordmark {
+    font-size: 0.9375rem;
+  }
+  .mode-switch {
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .mode-switch a {
+    flex: none;
+    padding: 6px 7px;
+    font-size: 0.75rem;
+  }
+}
+
 /* ─── Full run ───────────────────────────────────────────── */
 
 /* The playground fills exactly one screen below the nav on desktop. */

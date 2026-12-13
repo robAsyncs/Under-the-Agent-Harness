@@ -1,0 +1,2249 @@
+/* Explainer animations on the /system page. Every class is prefixed with ex-.
+   Each loops every 6 s while its card is active. The un-animated styles show the end state, which is what
+   people who prefer reduced motion see. */
+
+.ex {
+  position: relative;
+  height: 156px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.ex *,
+.ex *::before,
+.ex *::after {
+  animation-duration: 6s;
+  animation-iteration-count: infinite;
+  animation-fill-mode: both;
+  animation-timing-function: var(--ease);
+}
+
+.sys-card:not(.on) .ex * {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ex * {
+    animation: none !important;
+  }
+}
+
+.ex-cap {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 8px;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.ex-pill {
+  position: absolute;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  white-space: nowrap;
+  color: var(--on-ink);
+  background: var(--ink);
+}
+
+.ex-node {
+  position: absolute;
+  top: 30px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 66px;
+  padding: 7px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.ex-node b {
+  font-size: 12px;
+}
+
+.ex-node small {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.ex-left {
+  left: 12px;
+}
+.ex-right {
+  right: 12px;
+}
+.ex-mid {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.ex-tok {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: #fff;
+  background: var(--accent);
+}
+
+.ex-dot {
+  position: absolute;
+  z-index: 2;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+.ex-lb {
+  position: absolute;
+  left: 92px;
+  top: 52px;
+  font-size: 26px;
+  color: var(--core);
+}
+
+/* Shared motion */
+
+@keyframes ex-post {
+  0%,
+  55% {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+  62%,
+  85% {
+    opacity: 1;
+    transform: none;
+  }
+  95%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes ex-appear-late {
+  0%,
+  48% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  55%,
+  92% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes ex-in {
+  0% {
+    opacity: 0;
+    transform: translateX(-30px);
+  }
+  10%,
+  80% {
+    opacity: 1;
+    transform: none;
+  }
+  92%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Browser: type, send */
+
+.ex-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+}
+
+.ex-msg {
+  max-width: 88%;
+  padding: 5px 9px;
+  border-radius: 10px;
+  font-size: 11.5px;
+}
+
+.ex-old {
+  background: var(--surface);
+}
+
+.ex-chat .ex-mine {
+  align-self: flex-end;
+  color: var(--on-ink);
+  background: var(--ink);
+  animation-name: ex-appear-late;
+}
+
+.ex-input {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 30px;
+  height: 26px;
+  padding: 5px 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  overflow: hidden;
+}
+
+.ex-type {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  vertical-align: bottom;
+  border-right: 1.5px solid var(--accent);
+  animation-name: ex-type;
+  animation-timing-function: steps(37);
+}
+
+@keyframes ex-type {
+  0% {
+    max-width: 0;
+  }
+  40%,
+  48% {
+    max-width: 40ch;
+  }
+  50%,
+  100% {
+    max-width: 0;
+  }
+}
+
+.ex-chat .ex-post {
+  top: 10px;
+  left: 12px;
+  animation-name: ex-post;
+}
+
+/* SDK code */
+
+.ex-code pre {
+  margin: 0;
+  padding: 10px 12px;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.ex-line {
+  display: block;
+  animation-name: ex-in;
+  animation-delay: calc(var(--i) * 0.3s);
+}
+
+.ex-code .ex-post {
+  right: 12px;
+  bottom: 30px;
+  animation-name: ex-post;
+}
+
+/* DNS */
+
+.ex-dns .ex-q,
+.ex-dns .ex-a {
+  left: 72px;
+}
+
+.ex-q {
+  top: 44px;
+  animation-name: ex-q;
+}
+
+@keyframes ex-q {
+  0% {
+    left: 72px;
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  38% {
+    left: calc(100% - 250px);
+    opacity: 1;
+  }
+  45%,
+  100% {
+    left: calc(100% - 250px);
+    opacity: 0;
+  }
+}
+
+.ex-a {
+  top: 80px;
+  background: var(--core);
+  color: #fff;
+  animation-name: ex-a;
+}
+
+@keyframes ex-a {
+  0%,
+  45% {
+    left: calc(100% - 200px);
+    opacity: 0;
+  }
+  52% {
+    opacity: 1;
+  }
+  82%,
+  90% {
+    left: 72px;
+    opacity: 1;
+  }
+  100% {
+    left: 72px;
+    opacity: 0;
+  }
+}
+
+/* CDN */
+
+.ex-file {
+  position: absolute;
+  top: calc(84px + var(--i) * 20px);
+  left: 26px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--core);
+  background: var(--core-bg);
+  animation-name: ex-file;
+  animation-delay: calc(var(--i) * 0.35s);
+}
+
+@keyframes ex-file {
+  0% {
+    left: calc(50% - 26px);
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  28%,
+  36% {
+    left: 26px;
+    opacity: 1;
+  }
+  44%,
+  100% {
+    left: 26px;
+    opacity: 0;
+  }
+}
+
+.ex-through {
+  top: 84px;
+  left: calc(100% - 130px);
+  background: var(--planning);
+  color: #fff;
+  animation-name: ex-through;
+}
+
+@keyframes ex-through {
+  0%,
+  45% {
+    left: 20px;
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+  85%,
+  92% {
+    left: calc(100% - 130px);
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Global load balancer */
+
+.ex-glb .ex-left {
+  top: 46px;
+}
+
+.ex-region {
+  position: absolute;
+  right: 12px;
+  top: calc(10px + var(--row) * 36px);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 150px;
+  padding: 5px 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.ex-region small {
+  margin-left: auto;
+  color: var(--muted);
+}
+
+.ex-health {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--memory);
+}
+
+.ex-r1 .ex-health {
+  animation-name: ex-health;
+}
+
+@keyframes ex-health {
+  0%,
+  47% {
+    background: var(--memory);
+  }
+  50%,
+  95% {
+    background: #c2412d;
+  }
+  100% {
+    background: var(--memory);
+  }
+}
+
+.ex-down {
+  position: absolute;
+  right: 170px;
+  top: 16px;
+  font-size: 10px;
+  font-weight: 600;
+  color: #c2412d;
+  opacity: 0;
+  animation-name: ex-down;
+}
+
+@keyframes ex-down {
+  0%,
+  48% {
+    opacity: 0;
+  }
+  52%,
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.ex-go1 {
+  left: calc(100% - 172px);
+  top: 21px;
+  animation-name: ex-go1;
+}
+
+@keyframes ex-go1 {
+  0% {
+    left: 82px;
+    top: 62px;
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  18% {
+    left: 130px;
+    top: 62px;
+  }
+  38% {
+    left: calc(100% - 172px);
+    top: 21px;
+    opacity: 1;
+  }
+  45%,
+  100% {
+    left: calc(100% - 172px);
+    top: 21px;
+    opacity: 0;
+  }
+}
+
+.ex-go2 {
+  left: calc(100% - 172px);
+  top: 57px;
+  animation-name: ex-go2;
+}
+
+@keyframes ex-go2 {
+  0%,
+  52% {
+    left: 82px;
+    top: 62px;
+    opacity: 0;
+  }
+  57% {
+    opacity: 1;
+  }
+  68% {
+    left: 130px;
+    top: 62px;
+  }
+  86% {
+    left: calc(100% - 172px);
+    top: 57px;
+    opacity: 1;
+  }
+  94%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Regional load balancer */
+
+.ex-rlb .ex-lb {
+  left: 22px;
+  color: var(--planning);
+}
+
+.ex-inst {
+  position: absolute;
+  right: 12px;
+  top: calc(8px + var(--row) * 30px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 160px;
+  padding: 4px 9px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 11px;
+}
+
+.ex-inst.busy {
+  border-color: color-mix(in srgb, #c2412d 50%, transparent);
+}
+
+.ex-inst small {
+  font-size: 9.5px;
+  color: #c2412d;
+}
+
+.ex-load {
+  flex: 1;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.ex-load span {
+  display: block;
+  height: 100%;
+  background: var(--planning);
+}
+
+.ex-inst.busy .ex-load span {
+  background: #c2412d;
+}
+
+.ex-route {
+  left: calc(100% - 184px);
+  top: calc(16px + var(--row) * 30px);
+  opacity: 0;
+  animation-name: ex-route;
+  animation-delay: calc(var(--i) * 1s);
+}
+
+@keyframes ex-route {
+  0% {
+    left: 50px;
+    top: 64px;
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  12% {
+    left: 110px;
+    top: 64px;
+  }
+  30% {
+    left: calc(100% - 184px);
+    top: calc(16px + var(--row) * 30px);
+    opacity: 1;
+  }
+  36%,
+  100% {
+    left: calc(100% - 184px);
+    top: calc(16px + var(--row) * 30px);
+    opacity: 0;
+  }
+}
+
+/* Web backend: assemble the request */
+
+.ex-box {
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 220px;
+  padding: 7px 9px;
+  border: 1.5px dashed var(--planning);
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.ex-box-title {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--planning);
+}
+
+.ex-part {
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  color: var(--planning);
+  background: var(--planning-bg);
+  animation-name: ex-in;
+  animation-delay: calc(var(--i) * 0.5s);
+}
+
+.ex-part.new {
+  color: var(--on-ink);
+  background: var(--ink);
+}
+
+/* Conversation store */
+
+.ex-cyl {
+  position: absolute;
+  left: 18px;
+  top: 30px;
+  width: 44px;
+  height: 56px;
+  fill: var(--surface);
+  stroke: var(--muted);
+  stroke-width: 1.6;
+}
+
+.ex-rows {
+  position: absolute;
+  left: 78px;
+  right: 12px;
+  top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.ex-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--surface);
+  font-size: 10.5px;
+}
+
+.ex-row code {
+  background: none;
+  padding: 0;
+  font-size: 10.5px;
+}
+
+.ex-row small {
+  width: 54px;
+  color: var(--muted);
+}
+
+.ex-bar {
+  flex: 1;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--border-strong);
+}
+
+.ex-row.hit {
+  animation-name: ex-hit;
+  animation-delay: calc(var(--i) * 0.35s);
+}
+
+@keyframes ex-hit {
+  0%,
+  10% {
+    background: var(--surface);
+    color: var(--text);
+  }
+  18%,
+  78% {
+    background: var(--accent);
+    color: #fff;
+  }
+  88%,
+  100% {
+    background: var(--surface);
+    color: var(--text);
+  }
+}
+
+.ex-save .ex-rows {
+  left: 12px;
+}
+
+.ex-newrow {
+  animation-name: ex-in;
+  animation-delay: calc(var(--i) * 0.7s);
+}
+
+.ex-newrow em {
+  font-style: normal;
+  font-size: 10px;
+  color: var(--memory);
+}
+
+.ex-bar.long {
+  flex: 1.6;
+}
+
+/* Gateway: token bucket */
+
+.ex-bucket {
+  position: absolute;
+  right: 12px;
+  top: 22px;
+  width: 128px;
+  padding: 7px 9px;
+  border: 1.5px solid var(--planning);
+  border-top-style: dashed;
+  border-radius: 4px 4px 14px 14px;
+  background: var(--surface);
+}
+
+.ex-bucket-title {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 10px;
+  color: var(--planning);
+}
+
+.ex-coins {
+  display: flex;
+  gap: 6px;
+}
+
+.ex-coin {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--planning);
+  animation-name: ex-coin;
+  animation-delay: calc(var(--i) * 1s + 0.8s);
+}
+
+@keyframes ex-coin {
+  0% {
+    opacity: 1;
+  }
+  5%,
+  70% {
+    opacity: 0.15;
+  }
+  80%,
+  100% {
+    opacity: 1;
+  }
+}
+
+.ex-req {
+  top: 46px;
+  left: 12px;
+  color: #fff;
+  background: var(--memory);
+  opacity: 0;
+  animation-name: ex-req;
+  animation-delay: calc(var(--i) * 1s);
+}
+
+@keyframes ex-req {
+  0% {
+    left: 12px;
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  13% {
+    left: calc(100% - 196px);
+    opacity: 1;
+  }
+  18%,
+  100% {
+    left: calc(100% - 196px);
+    opacity: 0;
+  }
+}
+
+.ex-rej {
+  top: 84px;
+  left: 12px;
+  color: #fff;
+  background: #c2412d;
+  animation-name: ex-rej;
+}
+
+@keyframes ex-rej {
+  0%,
+  50% {
+    left: 12px;
+    opacity: 0;
+  }
+  54% {
+    opacity: 1;
+  }
+  62% {
+    left: calc(100% - 250px);
+  }
+  80% {
+    left: 12px;
+    opacity: 1;
+  }
+  88%,
+  100% {
+    left: 12px;
+    opacity: 0;
+  }
+}
+
+/* Safety classifier */
+
+.ex-scan {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  bottom: 28px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--advanced);
+  box-shadow: 0 0 14px var(--advanced);
+}
+
+.ex-msgflow {
+  top: 52px;
+  left: calc(50% - 70px);
+}
+
+.ex-msgflow b {
+  margin-left: 4px;
+  animation-name: ex-verdict;
+  animation-delay: calc(var(--i) * 2s);
+}
+
+.ex-msgflow.ok b {
+  color: #8fd18f;
+}
+
+.ex-msgflow.bad b {
+  color: #ffb4a6;
+}
+
+.ex-msgflow.ok {
+  animation-name: ex-msg-ok;
+  animation-delay: calc(var(--i) * 2s);
+}
+
+.ex-msgflow.bad {
+  animation-name: ex-msg-bad;
+  animation-delay: calc(var(--i) * 2s);
+}
+
+@keyframes ex-verdict {
+  0%,
+  16% {
+    opacity: 0;
+  }
+  20%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes ex-msg-ok {
+  0% {
+    left: -150px;
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  16%,
+  22% {
+    left: calc(50% - 70px);
+  }
+  32% {
+    left: calc(100% + 10px);
+    opacity: 1;
+  }
+  33%,
+  100% {
+    left: calc(100% + 10px);
+    opacity: 0;
+  }
+}
+
+@keyframes ex-msg-bad {
+  0% {
+    left: -150px;
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  16%,
+  26% {
+    left: calc(50% - 70px);
+    opacity: 1;
+    background: var(--ink);
+  }
+  20% {
+    background: #c2412d;
+  }
+  32%,
+  100% {
+    left: calc(50% - 70px);
+    opacity: 0;
+    background: #c2412d;
+  }
+}
+
+.ex-safe.out .ex-flow {
+  position: absolute;
+  top: 56px;
+  left: 12px;
+  animation-name: ex-flow;
+  animation-duration: 3.6s;
+  animation-timing-function: linear;
+  animation-delay: calc(var(--i) * 0.6s);
+}
+
+@keyframes ex-flow {
+  0% {
+    left: calc(100% + 10px);
+    opacity: 0;
+  }
+  3% {
+    opacity: 1;
+  }
+  95% {
+    left: -50px;
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Router */
+
+.ex-prefix {
+  top: 40px;
+  left: calc(100% - 268px);
+  color: #fff;
+  background: var(--accent);
+  animation-name: ex-prefix;
+}
+
+@keyframes ex-prefix {
+  0% {
+    left: 12px;
+    top: 58px;
+    opacity: 0;
+  }
+  10%,
+  30% {
+    left: 12px;
+    top: 58px;
+    opacity: 1;
+  }
+  58%,
+  88% {
+    left: calc(100% - 268px);
+    top: 40px;
+    opacity: 1;
+  }
+  96%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.ex-rep {
+  position: absolute;
+  right: 12px;
+  top: calc(8px + var(--row) * 30px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 160px;
+  padding: 4px 9px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 11px;
+}
+
+.ex-rep small {
+  margin-left: auto;
+  color: var(--muted);
+}
+
+.ex-cache {
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  background: var(--surface-2);
+}
+
+.ex-rep.match .ex-cache {
+  color: #fff;
+  background: var(--accent);
+}
+
+.ex-rep.match {
+  border-color: var(--accent);
+  animation-name: ex-match;
+}
+
+@keyframes ex-match {
+  0%,
+  50% {
+    border-color: var(--border-strong);
+    box-shadow: none;
+  }
+  60%,
+  88% {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+  }
+  100% {
+    border-color: var(--border-strong);
+    box-shadow: none;
+  }
+}
+
+/* Priority queues */
+
+.ex-lane {
+  position: absolute;
+  left: 12px;
+  top: 14px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ex-lane.batch {
+  top: 52px;
+}
+
+.ex-lane small,
+.ex-slots small {
+  width: 62px;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.ex-chip {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 16px;
+  border: 1px solid var(--advanced);
+  border-radius: 4px;
+  font-size: 9px;
+  background: var(--advanced-bg);
+}
+
+.ex-lane.batch .ex-chip {
+  border-color: var(--border-strong);
+  background: var(--surface);
+}
+
+.ex-chip.you {
+  border: none;
+  color: #fff;
+  background: var(--accent);
+}
+
+.ex-lane .ex-chip.you {
+  animation-name: ex-leave;
+}
+
+@keyframes ex-leave {
+  0%,
+  30% {
+    opacity: 1;
+  }
+  32%,
+  96% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.ex-slots {
+  position: absolute;
+  right: 12px;
+  top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ex-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 18px);
+  gap: 4px;
+}
+
+.ex-slot {
+  height: 14px;
+  border-radius: 3px;
+  background: var(--memory);
+}
+
+.ex-slot.frees {
+  animation-name: ex-frees;
+}
+
+@keyframes ex-frees {
+  0%,
+  22% {
+    opacity: 1;
+    background: var(--memory);
+  }
+  28%,
+  52% {
+    opacity: 0.15;
+    background: var(--memory);
+  }
+  56%,
+  100% {
+    opacity: 1;
+    background: var(--accent);
+  }
+}
+
+.ex-mover {
+  position: absolute;
+  width: 18px;
+  height: 14px;
+  font-size: 7px;
+  right: 12px;
+  top: 50px;
+  animation-name: ex-mover;
+}
+
+@keyframes ex-mover {
+  0%,
+  30% {
+    right: calc(100% - 100px);
+    top: 15px;
+    opacity: 0;
+  }
+  32% {
+    opacity: 1;
+  }
+  55% {
+    right: 12px;
+    top: 50px;
+    opacity: 1;
+  }
+  56%,
+  100% {
+    right: 12px;
+    top: 50px;
+    opacity: 0;
+  }
+}
+
+/* Tokenizer */
+
+.ex-raw {
+  padding: 12px 12px 8px;
+  font-family: var(--serif);
+  font-size: 14px;
+  animation-name: ex-raw;
+}
+
+@keyframes ex-raw {
+  0%,
+  22% {
+    opacity: 1;
+  }
+  32%,
+  92% {
+    opacity: 0.35;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.ex-toks {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 6px;
+  padding: 0 10px;
+}
+
+.ex-t {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0 2px;
+  padding: 2px 3px;
+  border-radius: 5px;
+  background: var(--tc);
+  animation-name: ex-t;
+  animation-delay: calc(var(--i) * 0.07s);
+}
+
+.ex-t.c0 {
+  --tc: var(--core-bg);
+}
+.ex-t.c1 {
+  --tc: var(--planning-bg);
+}
+.ex-t.c2 {
+  --tc: var(--memory-bg);
+}
+.ex-t.c3 {
+  --tc: var(--advanced-bg);
+}
+.ex-t.c4 {
+  --tc: var(--surface);
+}
+
+@keyframes ex-t {
+  0%,
+  25% {
+    margin: 0;
+    background: transparent;
+  }
+  35%,
+  92% {
+    margin: 0 2px;
+    background: var(--tc);
+  }
+  100% {
+    margin: 0;
+    background: transparent;
+  }
+}
+
+.ex-t-text {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  white-space: pre;
+}
+
+.ex-t-id {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  color: var(--muted);
+  animation-name: ex-id;
+  animation-delay: calc(var(--i) * 0.07s);
+}
+
+@keyframes ex-id {
+  0%,
+  45% {
+    opacity: 0;
+  }
+  55%,
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* KV cache */
+
+.ex-blocks {
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  gap: 3px;
+  padding: 16px 12px 0;
+}
+
+.ex-blk {
+  height: 18px;
+  border-radius: 3px;
+}
+
+.ex-blk.hit {
+  background: var(--memory);
+  animation-name: ex-blk-hit;
+  animation-delay: calc(var(--i) * 0.02s);
+}
+
+@keyframes ex-blk-hit {
+  0%,
+  8% {
+    background: var(--border-strong);
+  }
+  16%,
+  92% {
+    background: var(--memory);
+  }
+  100% {
+    background: var(--border-strong);
+  }
+}
+
+.ex-blk.new {
+  background: var(--accent);
+  animation-name: ex-blk-new;
+}
+
+@keyframes ex-blk-new {
+  0%,
+  52% {
+    background: var(--border-strong);
+  }
+  60%,
+  92% {
+    background: var(--accent);
+  }
+  100% {
+    background: var(--border-strong);
+  }
+}
+
+.ex-hit {
+  left: 12px;
+  top: 74px;
+  color: #fff;
+  background: var(--memory);
+  animation-name: ex-hitpill;
+}
+
+@keyframes ex-hitpill {
+  0%,
+  14% {
+    opacity: 0;
+  }
+  22%,
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* KV cache evicted from GPU memory (API path) */
+
+.ex-blk.gone {
+  border: 1px dashed var(--border-strong);
+  background: transparent;
+}
+
+.ex-miss {
+  background: var(--accent);
+}
+
+/* KV cache moving between GPUs, or from the shared pool */
+
+.ex-kvmove .ex-node {
+  top: 34px;
+}
+
+.ex-kvb {
+  position: absolute;
+  top: 48px;
+  left: 30%;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--memory);
+  opacity: 0;
+  animation-name: ex-kvb;
+  animation-delay: calc(var(--i) * 0.25s);
+}
+
+.ex-kvmove.rev .ex-kvb {
+  animation-name: ex-kvb-rev;
+}
+
+@keyframes ex-kvb {
+  0%,
+  10% {
+    left: 30%;
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  44% {
+    left: 64%;
+    opacity: 1;
+  }
+  50%,
+  100% {
+    left: 64%;
+    opacity: 0;
+  }
+}
+
+@keyframes ex-kvb-rev {
+  0%,
+  10% {
+    left: 64%;
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+  44% {
+    left: 30%;
+    opacity: 1;
+  }
+  50%,
+  100% {
+    left: 30%;
+    opacity: 0;
+  }
+}
+
+.ex-kvdone {
+  left: 50%;
+  top: 92px;
+  transform: translateX(-50%);
+  color: #fff;
+  background: var(--memory);
+  animation-name: ex-kvdone;
+}
+
+@keyframes ex-kvdone {
+  0%,
+  66% {
+    opacity: 0;
+  }
+  74%,
+  94% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Prefill */
+
+.ex-layers {
+  position: absolute;
+  left: 12px;
+  right: 96px;
+  top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ex-layer {
+  display: flex;
+  align-items: center;
+  height: 18px;
+  padding-left: 8px;
+  border-radius: 5px;
+  font-size: 10px;
+  color: var(--memory);
+  background: var(--memory-bg);
+  animation-name: ex-layer;
+  animation-delay: calc(0.4s + var(--i) * 0.42s);
+}
+
+@keyframes ex-layer {
+  0%,
+  4% {
+    color: var(--memory);
+    background: var(--memory-bg);
+  }
+  8% {
+    color: #fff;
+    background: var(--memory);
+  }
+  16%,
+  100% {
+    color: var(--memory);
+    background: var(--memory-bg);
+  }
+}
+
+.ex-group {
+  position: absolute;
+  left: calc(50% - 70px);
+  top: 4px;
+  z-index: 1;
+  display: flex;
+  gap: 3px;
+  animation-name: ex-group;
+}
+
+.ex-gtok {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+
+@keyframes ex-group {
+  0% {
+    top: 118px;
+    opacity: 0;
+  }
+  5% {
+    opacity: 1;
+  }
+  42% {
+    top: 4px;
+    opacity: 1;
+  }
+  48%,
+  100% {
+    top: 4px;
+    opacity: 0;
+  }
+}
+
+.ex-first {
+  right: 14px;
+  top: 10px;
+  color: #fff;
+  background: var(--accent);
+  animation-name: ex-first;
+}
+
+@keyframes ex-first {
+  0%,
+  42% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  50%,
+  92% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Decode */
+
+.ex-weights {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 18px;
+  margin: 8px 12px 6px;
+  padding-left: 8px;
+  border-radius: 5px;
+  font-size: 10px;
+  color: var(--memory);
+  background: var(--memory-bg);
+  overflow: hidden;
+}
+
+.ex-sweep {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 30%;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--memory) 55%, transparent), transparent);
+  animation: ex-sweep 1s linear infinite;
+}
+
+@keyframes ex-sweep {
+  from {
+    left: -30%;
+  }
+  to {
+    left: 100%;
+  }
+}
+
+.ex-seq {
+  display: flex;
+  gap: 3px;
+  height: 21px;
+  padding: 1px 12px;
+}
+
+.ex-seq:not(.you) .ex-tok {
+  color: var(--text);
+  background: var(--border-strong);
+}
+
+.ex-pop.p0 {
+  animation-name: ex-pop0;
+}
+.ex-pop.p1 {
+  animation-name: ex-pop1;
+}
+.ex-pop.p2 {
+  animation-name: ex-pop2;
+}
+.ex-pop.p3 {
+  animation-name: ex-pop3;
+}
+.ex-pop.p4 {
+  animation-name: ex-pop4;
+}
+
+@keyframes ex-pop0 {
+  0%,
+  4% {
+    opacity: 0;
+  }
+  7%,
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ex-pop1 {
+  0%,
+  21% {
+    opacity: 0;
+  }
+  24%,
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ex-pop2 {
+  0%,
+  38% {
+    opacity: 0;
+  }
+  41%,
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ex-pop3 {
+  0%,
+  55% {
+    opacity: 0;
+  }
+  58%,
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ex-pop4 {
+  0%,
+  72% {
+    opacity: 0;
+  }
+  75%,
+  92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* The way back: replica → gateway */
+
+.ex-pipe {
+  position: absolute;
+  left: 92px;
+  right: 104px;
+  top: 52px;
+  height: 18px;
+  border: 1px dashed var(--accent);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+}
+
+.ex-fly {
+  position: absolute;
+  top: 52px;
+  left: 84px;
+  animation-name: ex-fly;
+  animation-timing-function: linear;
+  animation-delay: calc(var(--i) * 0.9s);
+}
+
+@keyframes ex-fly {
+  0% {
+    left: calc(100% - 150px);
+    opacity: 0;
+  }
+  3% {
+    opacity: 1;
+  }
+  24% {
+    left: 84px;
+    opacity: 1;
+  }
+  27%,
+  100% {
+    left: 84px;
+    opacity: 0;
+  }
+}
+
+/* Web backend relays */
+
+.ex-relay .ex-mid {
+  top: 18px;
+}
+
+.ex-pass {
+  position: absolute;
+  z-index: 2;
+  top: 64px;
+  animation-name: ex-pass;
+  animation-timing-function: linear;
+  animation-delay: calc(var(--i) * 0.9s);
+}
+
+@keyframes ex-pass {
+  0% {
+    left: calc(100% - 50px);
+    opacity: 0;
+  }
+  3% {
+    opacity: 1;
+  }
+  30% {
+    left: 0;
+    opacity: 1;
+  }
+  33%,
+  100% {
+    left: 0;
+    opacity: 0;
+  }
+}
+
+.ex-copy {
+  position: absolute;
+  left: 50%;
+  top: 94px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: 1px dashed var(--border-strong);
+  border-radius: 8px;
+}
+
+.ex-copy small {
+  margin-right: 4px;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.ex-keep {
+  color: var(--text);
+  background: var(--surface);
+  animation-name: ex-keep;
+  animation-delay: calc(var(--i) * 0.9s + 0.8s);
+}
+
+@keyframes ex-keep {
+  0% {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+  6%,
+  75% {
+    opacity: 1;
+    transform: none;
+  }
+  85%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Stream into the client */
+
+.ex-stream {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+}
+
+.ex-stream .ex-mine {
+  align-self: flex-end;
+  color: var(--on-ink);
+  background: var(--ink);
+}
+
+.ex-reply {
+  min-height: 46px;
+  background: var(--surface);
+}
+
+.ex-word {
+  animation-name: ex-word;
+  animation-delay: calc(var(--i) * 0.3s);
+}
+
+@keyframes ex-word {
+  0% {
+    opacity: 0;
+  }
+  3%,
+  88% {
+    opacity: 1;
+  }
+  96%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.ex-cursor {
+  display: inline-block;
+  width: 7px;
+  height: 12px;
+  margin-left: 2px;
+  vertical-align: -1px;
+  background: var(--accent);
+  animation: ex-blink 0.9s steps(2) infinite;
+}
+
+@keyframes ex-blink {
+  to {
+    opacity: 0;
+  }
+}
+
+.ex-term pre {
+  margin: 0;
+  padding: 10px 12px;
+  height: 110px;
+  border-radius: 8px;
+  font-family: var(--mono);
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  color: #e9e7df;
+  background: #1c1b18;
+}
+
+.ex-dim {
+  color: #8d8b82;
+}
+
+/* Generation continues */
+
+.ex-lines {
+  margin: 10px 12px 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--surface);
+}
+
+.ex-gline {
+  display: block;
+  width: var(--w);
+  height: 7px;
+  margin: 5px 0;
+  border-radius: 4px;
+  background: var(--border-strong);
+  transform-origin: left;
+  animation-name: ex-gline;
+  animation-timing-function: linear;
+  animation-delay: calc(var(--i) * 0.9s);
+}
+
+@keyframes ex-gline {
+  0% {
+    transform: scaleX(0);
+  }
+  15%,
+  80% {
+    transform: scaleX(1);
+  }
+  90%,
+  100% {
+    transform: scaleX(0);
+  }
+}
+
+.ex-progress {
+  height: 6px;
+  margin: 0 12px;
+  border-radius: 3px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.ex-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--memory);
+  animation-name: ex-fill;
+  animation-timing-function: linear;
+}
+
+@keyframes ex-fill {
+  0% {
+    width: 0;
+  }
+  80%,
+  95% {
+    width: 100%;
+  }
+  100% {
+    width: 0;
+  }
+}
+
+.ex-stop {
+  right: 12px;
+  bottom: 28px;
+  animation-name: ex-stop;
+}
+
+@keyframes ex-stop {
+  0%,
+  78% {
+    opacity: 0;
+  }
+  84%,
+  95% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Usage metering */
+
+.ex-receipt {
+  position: absolute;
+  left: 12px;
+  top: 10px;
+  width: 170px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--surface);
+  font-family: var(--mono);
+  font-size: 10.5px;
+}
+
+.ex-rline {
+  display: flex;
+  justify-content: space-between;
+  white-space: pre;
+  animation-name: ex-rline;
+  animation-delay: calc(var(--i) * 0.5s);
+}
+
+.ex-rline.total {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px dashed var(--border-strong);
+  color: var(--memory);
+}
+
+@keyframes ex-rline {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  6%,
+  85% {
+    opacity: 1;
+    transform: none;
+  }
+  95%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.ex-gauge {
+  position: absolute;
+  right: 26px;
+  top: 26px;
+  width: 90px;
+  height: 45px;
+  border: 6px solid var(--border-strong);
+  border-bottom: 0;
+  border-radius: 90px 90px 0 0;
+}
+
+.ex-needle {
+  position: absolute;
+  left: calc(50% - 1.5px);
+  bottom: 0;
+  width: 3px;
+  height: 36px;
+  border-radius: 2px;
+  background: var(--accent);
+  transform-origin: bottom center;
+  transform: rotate(35deg);
+  animation-name: ex-needle;
+}
+
+@keyframes ex-needle {
+  0% {
+    transform: rotate(-70deg);
+  }
+  50%,
+  85% {
+    transform: rotate(35deg);
+  }
+  100% {
+    transform: rotate(-70deg);
+  }
+}
+
+/* Logs and traces */
+
+.ex-logs {
+  padding-top: 10px;
+}
+
+.ex-span {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  padding: 2px 12px;
+}
+
+.ex-span small {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.ex-span-track {
+  position: relative;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--surface);
+}
+
+.ex-span-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 3px;
+  background: var(--core);
+  transform-origin: left;
+  animation-name: ex-spanbar;
+  animation-delay: calc(var(--i) * 0.35s);
+}
+
+@keyframes ex-spanbar {
+  0% {
+    transform: scaleX(0);
+  }
+  8%,
+  85% {
+    transform: scaleX(1);
+  }
+  95%,
+  100% {
+    transform: scaleX(0);
+  }
+}
+
+/* Autoscaler */
+
+.ex-chart {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  width: 52%;
+  height: 100px;
+  overflow: visible;
+}
+
+.ex-threshold {
+  stroke: #c2412d;
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.ex-q1,
+.ex-q2 {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ex-q1 {
+  stroke: var(--planning);
+  stroke-dasharray: 200;
+  animation-name: ex-q1;
+}
+
+.ex-q2 {
+  stroke: var(--memory);
+  stroke-dasharray: 100;
+  animation-name: ex-q2;
+}
+
+@keyframes ex-q1 {
+  0% {
+    stroke-dashoffset: 200;
+  }
+  38%,
+  92% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: 200;
+  }
+}
+
+@keyframes ex-q2 {
+  0%,
+  62% {
+    stroke-dashoffset: 100;
+  }
+  84%,
+  92% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: 100;
+  }
+}
+
+.ex-reps {
+  position: absolute;
+  right: 12px;
+  top: 14px;
+  display: grid;
+  grid-template-columns: repeat(2, 54px);
+  gap: 6px;
+}
+
+.ex-reptile {
+  display: grid;
+  place-items: center;
+  height: 34px;
+  border: 1px solid var(--memory);
+  border-radius: 8px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--memory);
+  background: var(--memory-bg);
+}
+
+.ex-boot {
+  position: relative;
+  border-style: dashed;
+  background: var(--surface);
+  animation-name: ex-boot;
+}
+
+@keyframes ex-boot {
+  0%,
+  36% {
+    opacity: 0;
+    background: var(--surface);
+  }
+  40%,
+  60% {
+    opacity: 1;
+    background: var(--surface);
+  }
+  64%,
+  94% {
+    opacity: 1;
+    background: var(--memory-bg);
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.ex-loadbar {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  height: 4px;
+  width: calc(100% - 12px);
+  border-radius: 2px;
+  background: var(--memory);
+  animation-name: ex-loadbar;
+}
+
+@keyframes ex-loadbar {
+  0%,
+  40% {
+    width: 0;
+  }
+  60%,
+  94% {
+    width: calc(100% - 12px);
+  }
+  100% {
+    width: 0;
+  }
+}

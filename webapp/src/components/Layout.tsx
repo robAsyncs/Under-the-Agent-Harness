@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, ScrollRestoration } from 'react-router'
 const NAV = [
   { to: '/topics', label: 'Topics' },
   { to: '/playground', label: 'Playground' },
+  { to: '/system', label: 'System' },
   { to: '/reference', label: 'Reference' },
 ]
 

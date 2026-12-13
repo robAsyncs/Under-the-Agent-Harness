@@ -1,0 +1,660 @@
+/* The /system page: a scroll-driven x-ray of one request through an LLM service. Every class is prefixed with sys-. */
+
+.layer-client {
+  --lc: var(--text);
+  --lc-bg: var(--surface-2);
+}
+.layer-edge {
+  --lc: var(--core);
+  --lc-bg: var(--core-bg);
+}
+.layer-front {
+  --lc: var(--planning);
+  --lc-bg: var(--planning-bg);
+}
+.layer-routing {
+  --lc: var(--advanced);
+  --lc-bg: var(--advanced-bg);
+}
+.layer-gpu {
+  --lc: var(--memory);
+  --lc-bg: var(--memory-bg);
+}
+.layer-services {
+  --lc: var(--muted);
+  --lc-bg: var(--surface-2);
+}
+
+/* ─── Map ─────────────────────────────────────────────────── */
+
+.sys-zone {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  fill: var(--muted);
+}
+
+.sys-region {
+  fill: color-mix(in srgb, var(--surface-2) 35%, transparent);
+  stroke: var(--border-strong);
+  stroke-dasharray: 6 6;
+}
+
+.sys-chassis > rect {
+  fill: color-mix(in srgb, var(--memory) 7%, var(--surface));
+  stroke: var(--memory);
+  stroke-opacity: 0.45;
+  stroke-width: 1.5;
+}
+
+.sys-chassis-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  fill: var(--memory);
+}
+
+.sys-chip rect {
+  fill: var(--memory-bg);
+  stroke: var(--memory);
+  stroke-width: 1;
+}
+
+.sys-chip circle {
+  fill: none;
+  stroke: var(--memory);
+  stroke-width: 1;
+}
+
+.sys-link {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: opacity 0.3s var(--ease);
+}
+
+.sys-link.faint {
+  stroke-dasharray: 3 5;
+}
+
+.sys-link.off {
+  opacity: 0.2;
+}
+
+.sys-return {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.75;
+  stroke-dasharray: 1 6;
+  stroke-linecap: round;
+  opacity: 0.45;
+  transition: opacity 0.3s var(--ease);
+}
+
+.sys-return.on {
+  opacity: 1;
+  animation: sys-flow 0.8s linear infinite;
+}
+
+@keyframes sys-flow {
+  to {
+    stroke-dashoffset: -14;
+  }
+}
+
+.sys-trail {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.18;
+  stroke-dasharray: 2000;
+  stroke-dashoffset: 2000;
+  animation: sys-draw 0.9s var(--ease) forwards;
+}
+
+.sys-trail.back {
+  stroke: var(--accent);
+  opacity: 0.45;
+  animation-duration: 1.6s;
+}
+
+@keyframes sys-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.sys-lane-label {
+  font-size: 10px;
+  font-weight: 500;
+  fill: var(--accent);
+  opacity: 0.85;
+}
+
+.sys-link-label {
+  font-size: 9px;
+  font-weight: 500;
+  fill: var(--memory);
+}
+
+/* Nodes: an icon tile with its label underneath. */
+
+.sys-node {
+  transition: opacity 0.3s var(--ease);
+}
+
+.sys-node.off {
+  opacity: 0.2;
+}
+
+.sys-tile {
+  fill: var(--surface);
+  stroke: var(--border-strong);
+  stroke-width: 1;
+  transition: fill 0.35s var(--ease), stroke 0.35s var(--ease);
+}
+
+.sys-icon {
+  fill: none;
+  stroke: var(--lc);
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke 0.35s var(--ease);
+}
+
+.sys-icon .fill {
+  fill: var(--lc);
+  stroke: none;
+}
+
+.sys-node.seen .sys-tile {
+  fill: var(--lc-bg);
+  stroke: color-mix(in srgb, var(--lc) 35%, transparent);
+}
+
+.sys-node.active .sys-tile {
+  fill: var(--lc);
+  stroke: var(--lc);
+}
+
+.sys-node.active .sys-icon {
+  stroke: var(--surface);
+}
+
+.sys-node.active .sys-icon .fill {
+  fill: var(--surface);
+}
+
+.sys-ring {
+  fill: none;
+  stroke: var(--lc);
+  stroke-width: 2;
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.sys-node.active .sys-ring {
+  animation: sys-pulse 1.6s var(--ease) infinite;
+}
+
+@keyframes sys-pulse {
+  0% {
+    opacity: 0.6;
+    transform: scale(0.85);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+.sys-label,
+.sys-sub {
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.sys-label {
+  font-size: 12.5px;
+  font-weight: 600;
+  fill: var(--text);
+}
+
+.sys-sub {
+  font-size: 10.5px;
+  fill: var(--muted);
+}
+
+.sys-node.active .sys-label {
+  fill: var(--lc);
+}
+
+/* The request and the returning tokens */
+
+.sys-envelope rect {
+  fill: var(--ink);
+  stroke: var(--surface);
+  stroke-width: 1.5;
+}
+
+.sys-envelope path {
+  fill: none;
+  stroke: var(--surface);
+  stroke-width: 1.3;
+  stroke-linejoin: round;
+}
+
+.sys-token {
+  fill: var(--accent);
+  stroke: var(--surface);
+  stroke-width: 1;
+}
+
+.sys-seq {
+  fill: var(--memory);
+  opacity: 0.25;
+}
+
+.sys-seq.live {
+  animation: sys-blink 1.1s var(--ease) infinite;
+}
+
+.sys-seq.ours {
+  fill: var(--accent);
+  opacity: 1;
+  animation: none;
+}
+
+@keyframes sys-blink {
+  0%,
+  100% {
+    opacity: 0.25;
+  }
+  50% {
+    opacity: 0.75;
+  }
+}
+
+.sys-legend text {
+  font-size: 11px;
+  fill: var(--muted);
+}
+
+.sys-swatch {
+  fill: var(--lc-bg);
+  stroke: var(--lc);
+}
+
+/* ─── Page ────────────────────────────────────────────────── */
+
+.sys-tour {
+  max-width: 1440px;
+}
+
+.sys-tour-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
+  gap: 40px;
+  align-items: start;
+}
+
+.sys-tour-text {
+  padding-bottom: 30vh;
+}
+
+.sys-tour-intro {
+  min-height: calc(100dvh - 57px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 18px;
+  padding: 40px 0;
+}
+
+.sys-tour-intro h1 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(2.25rem, 4vw, 3.25rem);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+.sys-tour-intro p {
+  margin: 0;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.sys-pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.sys-prompt {
+  max-width: 340px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  font-size: 0.8125rem;
+  color: var(--on-ink);
+  background: var(--ink);
+}
+
+.sys-scroll-hint {
+  animation: sys-bob 1.8s var(--ease) infinite;
+}
+
+@keyframes sys-bob {
+  50% {
+    transform: translateY(4px);
+  }
+}
+
+.sys-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 38vh;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--lc);
+  border-radius: var(--radius);
+  background: var(--surface);
+  opacity: 0.45;
+  transition: opacity 0.4s var(--ease), box-shadow 0.4s var(--ease);
+}
+
+.sys-card.on {
+  opacity: 1;
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.07);
+}
+
+.sys-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.sys-card h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.sys-card p {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.sys-badge {
+  align-self: flex-start;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--lc);
+  background: var(--lc-bg);
+}
+
+.sys-payload {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--surface-2);
+}
+
+.sys-note {
+  padding: 8px 10px;
+  border-radius: 8px;
+  font-size: 0.8125rem !important;
+}
+
+.sys-note strong {
+  display: block;
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sys-fails {
+  background: color-mix(in srgb, #c2412d 9%, var(--surface));
+}
+
+.sys-fails strong {
+  color: #c2412d;
+}
+
+.sys-diff {
+  background: var(--core-bg);
+}
+
+.sys-diff strong {
+  color: var(--core);
+}
+
+.sys-topic {
+  align-self: flex-start;
+  font-size: 0.8125rem;
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.sys-topic:hover {
+  text-decoration: underline;
+}
+
+.sys-tour-outro {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 20vh 0 10vh;
+}
+
+.sys-tour-outro h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 2rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.sys-tour-outro p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.sys-tour-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sys-tour-links a.pill {
+  color: inherit;
+  text-decoration: none;
+}
+
+.sys-tour-stage {
+  position: sticky;
+  top: 73px;
+  height: calc(100dvh - 89px);
+}
+
+.sys-tour-map {
+  position: relative;
+  height: 100%;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.sys-map-tour {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  /* One finger still scrolls the page (which drives the tour); two fingers pinch and pan the map. */
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.sys-map-tour.dragging {
+  cursor: grabbing;
+}
+
+.sys-zoom {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface-2) 92%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+.sys-zoom-mode {
+  padding: 0 8px 0 6px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.sys-zoom button {
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: inherit;
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.sys-zoom button:hover:not(:disabled) {
+  border-color: var(--border-strong);
+}
+
+.sys-zoom button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.sys-zoom button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sys-tour-clock {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  gap: 6px;
+  margin: 0;
+}
+
+.sys-tour-clock div {
+  padding: 6px 12px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-2) 92%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+.sys-tour-clock dt {
+  font-size: 0.5625rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.sys-tour-clock dd {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.sys-tour-where {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  color: var(--on-ink);
+  background: var(--ink);
+}
+
+/* On narrow screens the map pins to the top and the cards scroll underneath it. */
+@media (max-width: 900px) {
+  .sys-tour-grid {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 0;
+  }
+  .sys-tour-stage {
+    top: 57px;
+    z-index: 2;
+    width: 100%;
+    height: 42dvh;
+    padding: 8px 0;
+    background: var(--bg);
+  }
+  .sys-tour-intro {
+    min-height: auto;
+    padding: 24px 0 30vh;
+  }
+  .sys-card {
+    margin-bottom: 30vh;
+  }
+  .sys-tour-clock dd {
+    font-size: 0.9375rem;
+  }
+  .sys-zoom-mode {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sys-scroll-hint,
+  .sys-seq.live,
+  .sys-return.on,
+  .sys-node.active .sys-ring {
+    animation: none;
+  }
+}

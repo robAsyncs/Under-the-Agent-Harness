@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { ArticleSection, Callout, Figure } from '../../components/article/Article'
 import { Term } from '../../components/article/Term'
 import { Code } from '../llm-apis/Code'
@@ -289,7 +290,8 @@ export function TrainingAndServingArticle() {
       <ArticleSection n={5} title="Hosting in production">
         <p>
           A model API is a large distributed system wrapped around those inference engines. The request you send
-          from your agent passes through several layers before it reaches a GPU:
+          from your agent passes through several layers before it reaches a GPU. The{' '}
+          <Link to="/system">System page</Link> follows one request through all of them, step by step:
         </p>
         <Figure caption="From API call to GPU. Each replica is a group of GPUs running one copy of the model.">
           <ServingArchitecture />
