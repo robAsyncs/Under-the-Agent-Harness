@@ -12,6 +12,7 @@ import { evaluation } from './10-evaluation'
 import { safety } from './11-safety'
 import { trustAndLearning } from './12-trust-and-learning'
 import { trainingAndServing } from './13-training-and-serving'
+import { recursiveSelfImprovement } from './14-recursive-self-improvement'
 import { finalProject } from './11-final-project'
 
 /** Display order. Each topic's write-up lives in its own file. */
@@ -29,6 +30,7 @@ export const TOPICS: Topic[] = [
   safety,
   trustAndLearning,
   trainingAndServing,
+  recursiveSelfImprovement,
   finalProject,
 ]
 
