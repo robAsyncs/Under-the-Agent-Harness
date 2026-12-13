@@ -12,6 +12,18 @@
 - [ ] Show real token usage from the API response in the context window meter.
 - [ ] UI: "Simulated / Live" toggle + free-text prompt input.
 
+## Agent lifecycle page
+
+- [ ] **A full-page walkthrough of an agent's whole lifecycle**, from session start to finish,
+      covering every kind of operation an agent can do. Roughly in order: a new session starts and
+      loads the system prompt, global and project instructions (CLAUDE.md) and the list of
+      available skills and tools; the user sends a message; the agent decides whether a skill
+      fits the request and loads it only then; it plans; then it reads and searches files, runs
+      scripts and shell commands, makes web requests, calls MCP tools, starts subagents, reads and
+      writes memory, asks for permission or approval, compacts its context when it fills, and
+      gives the final response. Show what enters the context window at each step. Could sit next
+      to the System page (`/system`) and reuse the `Step` / `Timeline` / `ContextWindow` pieces.
+
 ## Content gaps
 
 Topics and sections the outline leaves out or only mentions in passing.

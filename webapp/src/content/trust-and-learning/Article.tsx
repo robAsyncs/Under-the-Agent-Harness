@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { ArticleSection, Callout, Figure } from '../../components/article/Article'
 import { Term } from '../../components/article/Term'
 import { Code } from '../llm-apis/Code'
@@ -224,6 +225,12 @@ export function TrustAndLearningArticle() {
         <Figure>
           <Code title="lessons.py" lang="python" code={LESSONS} />
         </Figure>
+        <p>
+          Lesson memory is the mildest way an agent can improve itself. The same loop can reach much further: an
+          agent can rewrite its own prompts, build its own tools, edit its own code, and even improve the process
+          that makes those changes. <Link to="/topics/recursive-self-improvement">Topic 14</Link> follows it all the
+          way up.
+        </p>
       </ArticleSection>
 
       <ArticleSection n={3} title="Knowledge sharing and trust between agents">
