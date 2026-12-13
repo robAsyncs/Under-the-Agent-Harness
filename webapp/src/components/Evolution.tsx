@@ -1,10 +1,24 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { AgentScene } from './AgentScene'
 import { FutureScene } from './FutureScene'
 import { HarnessScene } from './HarnessScene'
 import { MultiScene } from './MultiScene'
 import { VectorScene } from './VectorScene'
+import type { Step as VectorStep } from './vectorWords'
 import './evolution.css'
+
+// Three.js is loaded only when the story can show it, and in its own chunk.
+const EmbeddingCanvas = lazy(() => import('./three/EmbeddingCanvas'))
+
+/** The 3D word map needs WebGL, and is skipped for people who ask for less motion. */
+function canUse3d() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
+  try {
+    return !!document.createElement('canvas').getContext('webgl2')
+  } catch {
+    return false
+  }
+}
 
 /** Scroll-driven story on the home page: language model → LLM → chatbot → harness → agent → multi-agent → what's next. */
 
@@ -117,6 +131,11 @@ export function Evolution() {
   const layerRefs = useRef<(SVGGElement | null)[]>([])
   const subRefs = useRef<(SVGGElement | null)[]>([])
   const subsRef = useRef<SVGGElement>(null)
+  const glRef = useRef<HTMLDivElement>(null)
+  const [use3d] = useState(canUse3d)
+  const [glReady, setGlReady] = useState(false)
+  const [glVisible, setGlVisible] = useState(true)
+  const [vsStep, setVsStep] = useState<VectorStep>('read')
 
   useEffect(() => {
     let raf = 0
@@ -151,6 +170,15 @@ export function Evolution() {
         el.style.opacity = String(o)
         el.style.visibility = o === 0 ? 'hidden' : 'visible'
       })
+
+      // The 3D word map belongs to the first picture, so it fades with it and stops rendering once it's gone.
+      const glO = i === 0 ? fadeOut : 0
+      const gl = glRef.current
+      if (gl) {
+        gl.style.opacity = String(glO)
+        gl.style.visibility = glO === 0 ? 'hidden' : 'visible'
+      }
+      setGlVisible(glO > 0)
 
       // Sub-agents split off from the agent while it moves into the lead position, and leave with the multi-agent picture.
       const splitting = i === MULTI - 1
@@ -232,132 +260,141 @@ export function Evolution() {
         </div>
 
         <div className="evo-stage">
-          <svg viewBox="0 0 480 400" role="img" aria-label={`Illustration: ${STAGES[active].title}`}>
-            {/* 1 · Language model: words as points in a vector space. */}
-            <g {...layer(0)}>
-              <VectorScene on={active === 0} model={CORE[0]} />
-            </g>
+          <div className="evo-frame">
+            <div className="evo-gl" ref={glRef}>
+              {use3d && (
+                <Suspense fallback={null}>
+                  <EmbeddingCanvas step={vsStep} active={glVisible} onReady={() => setGlReady(true)} />
+                </Suspense>
+              )}
+            </div>
+            <svg viewBox="0 0 480 400" role="img" aria-label={`Illustration: ${STAGES[active].title}`}>
+              {/* 1 · Language model: words as points in a vector space. */}
+              <g {...layer(0)}>
+                <VectorScene on={active === 0} model={CORE[0]} hideMap={glReady} onStep={setVsStep} />
+              </g>
 
-            {/* 2 · LLM: the same model, scaled up and fed the internet. */}
-            <g {...layer(1)}>
-              {SOURCES.map((s) => {
-                const dx = CX - s.x
-                const dy = CY - s.y
-                const d = Math.hypot(dx, dy)
-                return (
-                  <g key={s.label}>
-                    <line
-                      className="evo-feed"
-                      x1={s.x + (dx / d) * 30}
-                      y1={s.y + (dy / d) * 16}
-                      x2={CX - (dx / d) * 118}
-                      y2={CY - (dy / d) * 118}
-                    />
-                    <text className="evo-source" x={s.x} y={s.y} textAnchor="middle" dominantBaseline="central">
+              {/* 2 · LLM: the same model, scaled up and fed the internet. */}
+              <g {...layer(1)}>
+                {SOURCES.map((s) => {
+                  const dx = CX - s.x
+                  const dy = CY - s.y
+                  const d = Math.hypot(dx, dy)
+                  return (
+                    <g key={s.label}>
+                      <line
+                        className="evo-feed"
+                        x1={s.x + (dx / d) * 30}
+                        y1={s.y + (dy / d) * 16}
+                        x2={CX - (dx / d) * 118}
+                        y2={CY - (dy / d) * 118}
+                      />
+                      <text className="evo-source" x={s.x} y={s.y} textAnchor="middle" dominantBaseline="central">
+                        {s.label}
+                      </text>
+                    </g>
+                  )
+                })}
+                <text className="evo-caption" x={CX} y={384} textAnchor="middle">
+                  ~10¹¹ parameters · ~10¹³ words of training text
+                </text>
+              </g>
+
+              {/* 3 · Chatbot: a conversation around the model. */}
+              <g {...layer(2)}>
+                <line className="evo-flow" x1={160} y1={CY} x2={196} y2={CY} />
+                <rect className="evo-window" x={200} y={66} width={260} height={268} rx={18} />
+                <text className="evo-window-title" x={220} y={92}>
+                  system prompt + history
+                </text>
+                <Bubble x={440} y={110} side="user" text="What's the capital of France?" delay={0} />
+                <Bubble x={220} y={152} side="bot" text="Paris." delay={0.5} />
+                <Bubble x={440} y={194} side="user" text="How many people live there?" delay={1} />
+                <Bubble x={220} y={236} side="bot" text="About 2.1 million in the city." delay={1.5} />
+                <g className="evo-typing" style={{ animationDelay: '2s' }}>
+                  <rect className="evo-bubble bot" x={220} y={278} width={58} height={30} rx={15} />
+                  {[0, 1, 2].map((d) => (
+                    <circle key={d} className="evo-dot" cx={237 + d * 12} cy={293} r={3} style={{ animationDelay: `${d * 0.15}s` }} />
+                  ))}
+                </g>
+              </g>
+
+              {/* 4 · Harness: the model wrapped in tools, memory, data, apps, and rules. */}
+              <g {...layer(3)}>
+                <HarnessScene model={CORE[3]} />
+              </g>
+
+              {/* 6 · Multi-agent: a lead agent and its sub-agents. */}
+              <g {...layer(MULTI)}>
+                {SUBAGENTS.map((s) => (
+                  <line key={s.label} className="evo-spoke" x1={CX} y1={CORE[MULTI].y + CORE[MULTI].r + 4} x2={s.x} y2={s.y - 40} />
+                ))}
+                <MultiScene on={active === MULTI} lead={CORE[MULTI]} subs={SUBAGENTS} />
+              </g>
+
+              {/* 7 · What's next: a sketch of where this is heading. */}
+              <g {...layer(6)}>
+                <FutureScene on={active === 6} model={CORE[6]} />
+              </g>
+
+              {/* The sub-agents sit outside the layer so they can be seen splitting off from the agent. */}
+              <g ref={subsRef} className="evo-subs">
+                {SUBAGENTS.map((s, j) => (
+                  <g
+                    key={s.label}
+                    ref={(el) => {
+                      subRefs.current[j] = el
+                    }}
+                  >
+                    <circle className="evo-sub-ring" r={38} style={{ animationDelay: `${-j * 4}s` }} />
+                    {[0, 120, 240].map((deg) => {
+                      const a = ((deg + j * 40) * Math.PI) / 180
+                      return <circle key={deg} className="evo-sub-tool" cx={38 * Math.cos(a)} cy={38 * Math.sin(a)} r={3} />
+                    })}
+                    <circle className="evo-sub" r={24} />
+                    <text className="evo-sub-label" textAnchor="middle" dominantBaseline="central">
+                      agent
+                    </text>
+                    <text className="evo-tool-label" y={56} textAnchor="middle">
                       {s.label}
                     </text>
                   </g>
-                )
-              })}
-              <text className="evo-caption" x={CX} y={384} textAnchor="middle">
-                ~10¹¹ parameters · ~10¹³ words of training text
-              </text>
-            </g>
-
-            {/* 3 · Chatbot: a conversation around the model. */}
-            <g {...layer(2)}>
-              <line className="evo-flow" x1={160} y1={CY} x2={196} y2={CY} />
-              <rect className="evo-window" x={200} y={66} width={260} height={268} rx={18} />
-              <text className="evo-window-title" x={220} y={92}>
-                system prompt + history
-              </text>
-              <Bubble x={440} y={110} side="user" text="What's the capital of France?" delay={0} />
-              <Bubble x={220} y={152} side="bot" text="Paris." delay={0.5} />
-              <Bubble x={440} y={194} side="user" text="How many people live there?" delay={1} />
-              <Bubble x={220} y={236} side="bot" text="About 2.1 million in the city." delay={1.5} />
-              <g className="evo-typing" style={{ animationDelay: '2s' }}>
-                <rect className="evo-bubble bot" x={220} y={278} width={58} height={30} rx={15} />
-                {[0, 1, 2].map((d) => (
-                  <circle key={d} className="evo-dot" cx={237 + d * 12} cy={293} r={3} style={{ animationDelay: `${d * 0.15}s` }} />
                 ))}
               </g>
-            </g>
 
-            {/* 4 · Harness: the model wrapped in tools, memory, data, apps, and rules. */}
-            <g {...layer(3)}>
-              <HarnessScene model={CORE[3]} />
-            </g>
-
-            {/* 6 · Multi-agent: a lead agent and its sub-agents. */}
-            <g {...layer(MULTI)}>
-              {SUBAGENTS.map((s) => (
-                <line key={s.label} className="evo-spoke" x1={CX} y1={CORE[MULTI].y + CORE[MULTI].r + 4} x2={s.x} y2={s.y - 40} />
-              ))}
-              <MultiScene on={active === MULTI} lead={CORE[MULTI]} subs={SUBAGENTS} />
-            </g>
-
-            {/* 7 · What's next: a sketch of where this is heading. */}
-            <g {...layer(6)}>
-              <FutureScene on={active === 6} model={CORE[6]} />
-            </g>
-
-            {/* The sub-agents sit outside the layer so they can be seen splitting off from the agent. */}
-            <g ref={subsRef} className="evo-subs">
-              {SUBAGENTS.map((s, j) => (
-                <g
-                  key={s.label}
-                  ref={(el) => {
-                    subRefs.current[j] = el
-                  }}
-                >
-                  <circle className="evo-sub-ring" r={38} style={{ animationDelay: `${-j * 4}s` }} />
-                  {[0, 120, 240].map((deg) => {
-                    const a = ((deg + j * 40) * Math.PI) / 180
-                    return <circle key={deg} className="evo-sub-tool" cx={38 * Math.cos(a)} cy={38 * Math.sin(a)} r={3} />
-                  })}
-                  <circle className="evo-sub" r={24} />
-                  <text className="evo-sub-label" textAnchor="middle" dominantBaseline="central">
-                    agent
-                  </text>
-                  <text className="evo-tool-label" y={56} textAnchor="middle">
-                    {s.label}
-                  </text>
+              {/* The model itself, carried through every stage. */}
+              <g ref={coreRef} className={`evo-core stage-${active}`}>
+                <g className="evo-core-scaled">
+                  <circle className="evo-core-halo" r={100} />
+                  <circle className="evo-core-body" r={100} />
+                  <g className="evo-net">
+                    {NET_EDGES.map(({ a, b }, j) => (
+                      <line
+                        key={j}
+                        className="evo-net-edge"
+                        x1={a.x}
+                        y1={a.y}
+                        x2={b.x}
+                        y2={b.y}
+                        style={{ animationDelay: `${((a.x + 66) / 132) * 1.2 + (j % 7) * 0.05}s` }}
+                      />
+                    ))}
+                    {NET_COLS.flat().map((n, j) => (
+                      <circle key={j} className="evo-net-node" cx={n.x} cy={n.y} r={4.5} />
+                    ))}
+                  </g>
                 </g>
-              ))}
-            </g>
-
-            {/* The model itself, carried through every stage. */}
-            <g ref={coreRef} className={`evo-core stage-${active}`}>
-              <g className="evo-core-scaled">
-                <circle className="evo-core-halo" r={100} />
-                <circle className="evo-core-body" r={100} />
-                <g className="evo-net">
-                  {NET_EDGES.map(({ a, b }, j) => (
-                    <line
-                      key={j}
-                      className="evo-net-edge"
-                      x1={a.x}
-                      y1={a.y}
-                      x2={b.x}
-                      y2={b.y}
-                      style={{ animationDelay: `${((a.x + 66) / 132) * 1.2 + (j % 7) * 0.05}s` }}
-                    />
-                  ))}
-                  {NET_COLS.flat().map((n, j) => (
-                    <circle key={j} className="evo-net-node" cx={n.x} cy={n.y} r={4.5} />
-                  ))}
-                </g>
+                <text className="evo-core-label" textAnchor="middle" dominantBaseline="central">
+                  {CORE_LABEL[active]}
+                </text>
               </g>
-              <text className="evo-core-label" textAnchor="middle" dominantBaseline="central">
-                {CORE_LABEL[active]}
-              </text>
-            </g>
 
-            {/* 5 · Agent: one task, played out through the loop. Drawn above the model so messages can pass over it. */}
-            <g {...layer(4)}>
-              <AgentScene on={active === 4} model={CORE[4]} />
-            </g>
-          </svg>
+              {/* 5 · Agent: one task, played out through the loop. Drawn above the model so messages can pass over it. */}
+              <g {...layer(4)}>
+                <AgentScene on={active === 4} model={CORE[4]} />
+              </g>
+            </svg>
+          </div>
         </div>
       </div>
     </section>

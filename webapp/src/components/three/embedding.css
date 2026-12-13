@@ -1,0 +1,78 @@
+/* The 3D word map: a canvas with a layer of DOM labels over it. The scene moves each label every frame. */
+
+.es-root,
+.es-labels {
+  position: absolute;
+  inset: 0;
+}
+
+.es-labels {
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.es-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  font-family: var(--mono);
+  white-space: nowrap;
+  user-select: none;
+  will-change: transform;
+  transition: opacity 0.4s var(--ease);
+}
+
+.es-label > span {
+  display: block;
+}
+
+.es-word {
+  font-size: 11px;
+  color: var(--text);
+  text-shadow: 0 0 6px var(--bg), 0 0 2px var(--bg);
+}
+
+.es-word > span {
+  transform: translate(8px, -18px);
+}
+
+.es-word.near {
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.es-cluster {
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.es-cluster > span {
+  transform: translate(-50%, -50%);
+}
+
+.es-cluster.animal {
+  color: var(--core);
+}
+.es-cluster.space {
+  color: var(--memory);
+}
+.es-cluster.verb {
+  color: var(--planning);
+}
+.es-cluster.thing {
+  color: var(--accent);
+}
+
+.es-sentence {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text);
+  text-shadow: 0 0 6px var(--bg), 0 0 3px var(--bg);
+  opacity: 0;
+}
+
+.es-sentence > span {
+  transform: translate(calc(-100% - 16px), -50%);
+}

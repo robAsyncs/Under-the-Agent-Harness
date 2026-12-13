@@ -150,13 +150,35 @@
   place-items: center;
   min-height: 0;
   height: 100%;
+  container-type: size;
 }
 
-.evo-stage svg {
+/* A box with the SVG's 480 × 400 shape, so the 3D canvas behind it lines up with the picture. */
+.evo-frame {
+  position: relative;
+  width: min(100cqw, 120cqh, calc(min(78dvh, 640px) * 1.2));
+  aspect-ratio: 6 / 5;
+}
+
+.evo-frame svg {
+  position: relative;
+  z-index: 1;
   display: block;
   width: 100%;
-  max-height: min(78dvh, 640px);
+  height: 100%;
   overflow: visible;
+}
+
+/* The canvas is painted in the page colour; a soft mask feathers its edges into the page. */
+.evo-gl {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  mask-image: radial-gradient(ellipse 58% 62% at 36% 54%, #000 62%, transparent 100%);
+}
+
+.evo-gl canvas {
+  display: block;
 }
 
 .evo-layer {
@@ -500,9 +522,6 @@
   }
   .evo-stage {
     grid-row: 1;
-  }
-  .evo-stage svg {
-    max-height: 100%;
   }
   .evo-copy {
     grid-row: 2;
