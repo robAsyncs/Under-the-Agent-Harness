@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
+import { ScrollCue } from '../components/ScrollCue'
 import { Explainer } from '../components/system/Explainers'
 import { SystemMap } from '../components/system/SystemMap'
 import { usePanZoom, zoomAt } from '../components/system/usePanZoom'
@@ -93,6 +94,7 @@ export function System() {
   const { steps, prompt, title } = PATHS[path]
   const [index, setIndex] = useState(-1)
   const cardRefs = useRef<(HTMLElement | null)[]>([])
+  const introRef = useRef<HTMLElement>(null)
   useDocumentTitle('Inside an LLM service')
 
   // The card crossing the middle of the screen is the current step.
@@ -104,6 +106,8 @@ export function System() {
       { rootMargin: '-48% 0px -48% 0px' },
     )
     cardRefs.current.forEach((el) => el && observer.observe(el))
+    // Back at the intro, no step is current.
+    if (introRef.current) observer.observe(introRef.current)
     return () => observer.disconnect()
   }, [path])
 
@@ -132,7 +136,7 @@ export function System() {
     <main className="app sys-tour">
       <div className="sys-tour-grid">
         <div className="sys-tour-text">
-          <header className="sys-tour-intro" data-index={-1}>
+          <header className="sys-tour-intro" data-index={-1} ref={introRef}>
             <h1>Inside an LLM service</h1>
             <p>
               What happens between pressing Enter and the first word of the reply? Scroll to follow one request
@@ -148,7 +152,7 @@ export function System() {
               </div>
               <span className="sys-prompt">“{prompt}”</span>
             </div>
-            <span className="sys-scroll-hint muted small">Scroll ↓</span>
+            <ScrollCue label="Start" target="sys-step-1" block="center" className="sys-start" />
           </header>
 
           {steps.map((s, i) => {
@@ -160,6 +164,7 @@ export function System() {
                   cardRefs.current[i] = el
                 }}
                 data-index={i}
+                id={i === 0 ? 'sys-step-1' : undefined}
                 className={`sys-card layer-${n.layer} ${i === index ? 'on' : ''}`}
               >
                 <span className="sys-card-meta">
@@ -193,6 +198,20 @@ export function System() {
               </section>
             )
           })}
+
+          {/* Pinned to the bottom of the column while the tour runs: how far along it is, and that scrolling moves on. */}
+          <div className={`sys-progress${index >= 0 ? ' on' : ''}`} aria-hidden="true">
+            <span>
+              {Math.max(index, 0) + 1} / {steps.length}
+            </span>
+            <span className="sys-progress-hint">
+              {index === steps.length - 1 ? 'scroll for the summary' : 'scroll for the next step'}
+              <svg viewBox="0 0 24 24" width="14" height="14">
+                <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
+            <i style={{ width: `calc((100% - 36px) * ${(Math.max(index, 0) + 1) / steps.length})` }} />
+          </div>
 
           <footer className="sys-tour-outro">
             <h2>{time(ttft)} to the first word</h2>

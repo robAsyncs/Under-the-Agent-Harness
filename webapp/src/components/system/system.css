@@ -352,8 +352,67 @@
   background: var(--ink);
 }
 
-.sys-scroll-hint {
+.sys-start {
+  align-self: flex-start;
+  margin-top: 6px;
+}
+
+/* The tour's progress, pinned to the bottom of the text column while the steps scroll past. */
+.sys-progress {
+  position: sticky;
+  bottom: 16px;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  overflow: hidden;
+  margin-top: -30vh;
+  padding: 10px 16px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.06);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.3s var(--ease), transform 0.3s var(--ease);
+  pointer-events: none;
+}
+
+.sys-progress.on {
+  opacity: 1;
+  transform: none;
+}
+
+.sys-progress > span:first-child {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.sys-progress-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.sys-progress-hint svg {
+  color: var(--accent);
   animation: sys-bob 1.8s var(--ease) infinite;
+}
+
+/* A thin line inside the bottom edge, filling as the tour goes on. */
+.sys-progress i {
+  position: absolute;
+  left: 18px;
+  bottom: 5px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+  transition: width 0.4s var(--ease);
 }
 
 @keyframes sys-bob {
@@ -636,7 +695,7 @@
   }
   .sys-tour-intro {
     min-height: auto;
-    padding: 24px 0 30vh;
+    padding: 24px 0 12vh;
   }
   .sys-card {
     margin-bottom: 30vh;
@@ -650,7 +709,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sys-scroll-hint,
+  .sys-progress-hint svg,
   .sys-seq.live,
   .sys-return.on,
   .sys-node.active .sys-ring {

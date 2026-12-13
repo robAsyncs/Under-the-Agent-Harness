@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { HarnessDiagram } from '../components/HarnessDiagram'
 import { Evolution } from '../components/Evolution'
+import { ScrollCue } from '../components/ScrollCue'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
 
 export function Home() {
@@ -12,18 +13,7 @@ export function Home() {
         <HarnessDiagram />
         <h1>Under the Harness</h1>
         <p>A semester project on how AI agents work.</p>
-        <a className="scroll-cue" href="#evolution" aria-label="Scroll to the story">
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-            <path
-              d="M6 9l6 6 6-6"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.75"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </a>
+        <ScrollCue label="How we got here" target="evolution" className="home-cue" />
       </section>
 
       <Evolution />

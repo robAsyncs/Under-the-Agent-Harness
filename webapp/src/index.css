@@ -308,20 +308,46 @@ button:focus-visible {
 }
 
 .scroll-cue {
-  position: absolute;
-  bottom: 32px;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  color: var(--muted);
-  animation: bob 2.4s var(--ease) infinite;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px 10px 20px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.06);
+  transition: opacity 0.35s var(--ease), transform 0.35s var(--ease), background-color 0.2s var(--ease);
+}
+
+.scroll-cue svg {
+  color: var(--accent);
+  animation: bob 1.8s var(--ease) infinite;
 }
 
 .scroll-cue:hover {
-  color: var(--text);
   background: var(--surface-2);
+}
+
+/* Once the reader is scrolling, the cue has done its job. */
+.scroll-cue.gone {
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+}
+
+.home-cue {
+  position: absolute;
+  bottom: 32px;
+  animation: fade-up 0.9s var(--ease) 0.6s backwards;
+}
+
+.home-cue.gone {
+  transform: translateY(8px);
 }
 
 .home-section {
@@ -1153,7 +1179,7 @@ button:focus-visible {
   .page-head,
   .home-hero h1,
   .home-hero p,
-  .scroll-cue,
+  .scroll-cue svg,
   .ctx {
     animation: none;
   }
