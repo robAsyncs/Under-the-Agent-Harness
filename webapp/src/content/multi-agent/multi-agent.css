@@ -261,8 +261,8 @@
 }
 
 .ma-searches li.dup {
-  background: color-mix(in srgb, #c2412d 12%, var(--surface));
-  color: #c2412d;
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  color: var(--danger);
 }
 
 .ma-returned {
@@ -325,11 +325,11 @@
 }
 
 .ma-span.error .ma-span-name {
-  color: #c2412d;
+  color: var(--danger);
 }
 
 .ma-span.error .ma-span-bar {
-  background: #c2412d;
+  background: var(--danger);
 }
 
 @media (max-width: 520px) {

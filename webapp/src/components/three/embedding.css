@@ -1,29 +1,9 @@
-/* The 3D word map: a canvas with a layer of DOM labels over it. The scene moves each label every frame. */
+/* Labels on the 3D word map. */
 
-.es-root,
-.es-labels {
-  position: absolute;
-  inset: 0;
-}
-
-.es-labels {
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.es-label {
-  position: absolute;
-  top: 0;
-  left: 0;
+.es-word,
+.es-cluster,
+.es-sentence {
   font-family: var(--mono);
-  white-space: nowrap;
-  user-select: none;
-  will-change: transform;
-  transition: opacity 0.4s var(--ease);
-}
-
-.es-label > span {
-  display: block;
 }
 
 .es-word {
@@ -75,4 +55,25 @@
 
 .es-sentence > span {
   transform: translate(calc(-100% - 16px), -50%);
+}
+
+/* Word vectors show only for the sentence and its nearest words, once the model looks at them. */
+.es-word .three-vec {
+  display: none;
+}
+
+.es-word.near .three-vec {
+  display: flex;
+}
+
+/* A note at the bottom-left of the map: this picture is one view of many dimensions. */
+.es-dims {
+  position: absolute;
+  left: 5%;
+  top: 77%;
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--muted);
+  pointer-events: none;
 }

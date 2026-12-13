@@ -1,0 +1,38 @@
+/* A 3D scene with a layer of DOM labels over it. The scene moves each label every frame. */
+
+.three-root,
+.three-labels {
+  position: absolute;
+  inset: 0;
+}
+
+.three-labels {
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.three-label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  white-space: nowrap;
+  user-select: none;
+  will-change: transform;
+  transition: opacity 0.4s var(--ease);
+}
+
+.three-label > span {
+  display: block;
+}
+
+.three-vec {
+  display: flex;
+  gap: 1px;
+  margin-top: 4px;
+}
+
+.three-vec i {
+  width: 5px;
+  height: 9px;
+  border-radius: 1px;
+}

@@ -4,21 +4,12 @@ import { FutureScene } from './FutureScene'
 import { HarnessScene } from './HarnessScene'
 import { MultiScene } from './MultiScene'
 import { VectorScene } from './VectorScene'
+import { canUse3d } from './three/support'
 import type { Step as VectorStep } from './vectorWords'
 import './evolution.css'
 
 // Three.js is loaded only when the story can show it, and in its own chunk.
 const EmbeddingCanvas = lazy(() => import('./three/EmbeddingCanvas'))
-
-/** The 3D word map needs WebGL, and is skipped for people who ask for less motion. */
-function canUse3d() {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false
-  try {
-    return !!document.createElement('canvas').getContext('webgl2')
-  } catch {
-    return false
-  }
-}
 
 /** Scroll-driven story on the home page: language model → LLM → chatbot → harness → agent → multi-agent → what's next. */
 

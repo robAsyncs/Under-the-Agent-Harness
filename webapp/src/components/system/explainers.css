@@ -422,7 +422,7 @@
   }
   50%,
   95% {
-    background: #c2412d;
+    background: var(--danger);
   }
   100% {
     background: var(--memory);
@@ -435,7 +435,7 @@
   top: 16px;
   font-size: 10px;
   font-weight: 600;
-  color: #c2412d;
+  color: var(--danger);
   opacity: 0;
   animation-name: ex-down;
 }
@@ -540,12 +540,12 @@
 }
 
 .ex-inst.busy {
-  border-color: color-mix(in srgb, #c2412d 50%, transparent);
+  border-color: color-mix(in srgb, var(--danger) 50%, transparent);
 }
 
 .ex-inst small {
   font-size: 9.5px;
-  color: #c2412d;
+  color: var(--danger);
 }
 
 .ex-load {
@@ -563,7 +563,7 @@
 }
 
 .ex-inst.busy .ex-load span {
-  background: #c2412d;
+  background: var(--danger);
 }
 
 .ex-route {
@@ -815,7 +815,7 @@
   top: 84px;
   left: 12px;
   color: #fff;
-  background: #c2412d;
+  background: var(--danger);
   animation-name: ex-rej;
 }
 
@@ -933,13 +933,13 @@
     background: var(--ink);
   }
   20% {
-    background: #c2412d;
+    background: var(--danger);
   }
   32%,
   100% {
     left: calc(50% - 70px);
     opacity: 0;
-    background: #c2412d;
+    background: var(--danger);
   }
 }
 
@@ -2122,7 +2122,7 @@
 }
 
 .ex-threshold {
-  stroke: #c2412d;
+  stroke: var(--danger);
   stroke-width: 1;
   stroke-dasharray: 3 3;
 }

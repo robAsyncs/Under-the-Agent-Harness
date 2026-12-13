@@ -340,7 +340,7 @@
   --step: var(--advanced);
 }
 .api-step-error {
-  --step: #c2412d;
+  --step: var(--danger);
 }
 .api-step-ok {
   --step: var(--memory);
@@ -384,7 +384,7 @@
 
 .api-hit-fail {
   fill: var(--surface);
-  stroke: #c2412d;
+  stroke: var(--danger);
   stroke-width: 2;
 }
 
@@ -393,7 +393,7 @@
 }
 
 .api-hit-label {
-  fill: #c2412d;
+  fill: var(--danger);
   font-family: var(--mono);
   font-size: 12px;
   font-weight: 600;
@@ -450,7 +450,7 @@
   --blk: var(--memory);
 }
 .api-block-miss {
-  --blk: #c2412d;
+  --blk: var(--danger);
 }
 .api-block-plain {
   --blk: var(--muted);

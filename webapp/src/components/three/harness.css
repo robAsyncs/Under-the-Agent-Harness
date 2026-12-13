@@ -1,0 +1,97 @@
+/* The 3D agent workspace hero: drag to turn it, hover a part to read about it. */
+
+.hc-root {
+  cursor: grab;
+}
+
+/* Sideways drags turn the workspace; vertical swipes still scroll the page. */
+.hc-root canvas {
+  touch-action: pan-y;
+}
+
+.hc-root:active {
+  cursor: grabbing;
+}
+
+.hc-user,
+.hc-model,
+.hc-turn,
+.hc-part,
+.hc-tool {
+  font-family: var(--mono);
+  transition: color 0.2s var(--ease);
+}
+
+.hc-root .three-label > span {
+  transform: translate(-50%, -50%);
+}
+
+.hc-model {
+  font-size: calc(11px * var(--hc-s, 1));
+  letter-spacing: 0.16em;
+  color: var(--on-ink);
+}
+
+.hc-turn {
+  font-size: calc(11px * var(--hc-s, 1));
+  color: var(--accent);
+}
+
+.hc-part {
+  font-size: calc(10px * var(--hc-s, 1));
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+.hc-guard {
+  color: var(--advanced);
+}
+
+/* Sits on the front rail of the glass wall. */
+.hc-root .hc-guard > span {
+  transform: translate(-50%, 6px);
+}
+
+.hc-tool {
+  font-size: calc(11px * var(--hc-s, 1));
+  color: var(--text);
+}
+
+.hc-user {
+  font-size: calc(12px * var(--hc-s, 1));
+  color: var(--muted);
+}
+
+.hc-root .three-label.lit {
+  color: var(--accent);
+}
+
+.hc-root .hc-model.lit {
+  color: var(--on-ink);
+}
+
+/* The station the run is at now. */
+.hc-root .three-label.on {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.hc-root .hc-model.on {
+  color: var(--on-ink);
+}
+
+/* Each tool's call number in this run, as a small badge before its name. */
+.hc-tool > span[data-call]::before {
+  content: attr(data-call);
+  display: inline-grid;
+  place-items: center;
+  width: 1.45em;
+  height: 1.45em;
+  margin-right: 0.45em;
+  border-radius: 50%;
+  background: var(--core);
+  color: var(--bg);
+  font-size: 0.85em;
+  font-weight: 600;
+  vertical-align: 0.05em;
+}

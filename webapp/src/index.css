@@ -1,26 +1,30 @@
 :root {
-  /* Warm ivory + slate, after Anthropic; hairlines and soft cards, after Apple. */
-  --bg: #faf9f5;
-  --surface: #ffffff;
-  --surface-2: #f0eee6;
-  --border: rgb(20 20 19 / 0.08);
-  --border-strong: rgb(20 20 19 / 0.16);
-  --text: #141413;
-  --muted: #6b6a63;
-  --lifeline: rgb(20 20 19 / 0.1);
-  --accent: #c96442;
-  --ink: #141413;
-  --on-ink: #faf9f5;
-  --nav-bg: rgb(250 249 245 / 0.85);
+  /* Graphite, Dim Grey, Ivory Mist, Magenta Bloom and Coral Glow, with a cool teal, sage and slate
+     indigo to balance the two warm hues. Magenta and coral are deepened a little on ivory so small
+     text in them stays readable; every text colour here is at least 4.5:1 on the page and on cards. */
+  --bg: #f8f4e3;
+  --surface: #fffdf5;
+  --surface-2: #f3efdd;
+  --border: rgb(42 43 42 / 0.09);
+  --border-strong: rgb(42 43 42 / 0.18);
+  --text: #2a2b2a;
+  --muted: #6a665b;
+  --lifeline: rgb(42 43 42 / 0.1);
+  --accent: #bf2d55;
+  --ink: #2a2b2a;
+  --on-ink: #f8f4e3;
+  --nav-bg: rgb(248 244 227 / 0.85);
+  /* Errors, wrong answers and crashes: a deeper, cooler red than the magenta or the coral. */
+  --danger: #b3261e;
 
-  --core: #3d6a9e;
-  --core-bg: #e6edf5;
-  --planning: #b5572f;
-  --planning-bg: #f7e8df;
-  --memory: #5b7a3e;
-  --memory-bg: #e9efdf;
-  --advanced: #7a5a9e;
-  --advanced-bg: #eee8f4;
+  --core: #286f6b;
+  --core-bg: #dfe4d5;
+  --planning: #ad4726;
+  --planning-bg: #efdfcc;
+  --memory: #506c3c;
+  --memory-bg: #e4e4cf;
+  --advanced: #4f5c99;
+  --advanced-bg: #e4e2da;
 
   --radius: 20px;
   --radius-sm: 12px;
@@ -41,27 +45,28 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #1a1915;
-    --surface: #24231f;
-    --surface-2: #2e2d28;
-    --border: rgb(250 249 245 / 0.08);
-    --border-strong: rgb(250 249 245 / 0.18);
-    --text: #f0eee6;
-    --muted: #a3a196;
-    --lifeline: rgb(250 249 245 / 0.1);
-    --accent: #e08a68;
-    --ink: #f0eee6;
-    --on-ink: #1a1915;
-    --nav-bg: rgb(26 25 21 / 0.85);
+    --bg: #2a2b2a;
+    --surface: #333432;
+    --surface-2: #3c3d3a;
+    --border: rgb(248 244 227 / 0.09);
+    --border-strong: rgb(248 244 227 / 0.2);
+    --text: #f8f4e3;
+    --muted: #b0ab9e;
+    --lifeline: rgb(248 244 227 / 0.1);
+    --accent: #f5829f;
+    --ink: #f8f4e3;
+    --on-ink: #2a2b2a;
+    --nav-bg: rgb(42 43 42 / 0.85);
+    --danger: #ff7f73;
 
-    --core: #8db3e0;
-    --core-bg: #22303f;
-    --planning: #e8936d;
-    --planning-bg: #3b2a20;
-    --memory: #a3c27e;
-    --memory-bg: #2a3322;
-    --advanced: #b9a0dc;
-    --advanced-bg: #2f2838;
+    --core: #6fc3bb;
+    --core-bg: #384947;
+    --planning: #ff8966;
+    --planning-bg: #553e36;
+    --memory: #a8c48a;
+    --memory-bg: #434a3d;
+    --advanced: #a3ace3;
+    --advanced-bg: #42454f;
   }
 }
 
@@ -882,144 +887,224 @@ button:focus-visible {
   }
 }
 
-/* ─── Harness cross-section (home hero) ──────────────────── */
+/* ─── Agent workspace (home hero) ────────────────────────── */
 
 .harness {
-  width: min(78vw, 38dvh, 360px);
+  width: min(94vw, 76dvh, 720px);
   margin-bottom: 8px;
   animation: fade-up 0.9s var(--ease);
+}
+
+/* Wide enough for the tilted 3D harness; the flat one sits square in the middle. */
+.harness-stage {
+  position: relative;
+  aspect-ratio: 2;
 }
 
 .harness svg {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
   overflow: visible;
+  transition: opacity 0.6s var(--ease);
 }
 
-.h-track {
-  fill: none;
-  stroke: var(--ring);
-  stroke-opacity: 0.5;
-  stroke-width: 1.25;
-  transform-box: view-box;
-  transform-origin: 200px 200px;
-  animation: h-spin linear infinite;
-}
-
-.h-glow {
-  fill: none;
-  stroke: var(--ring);
-  stroke-width: 2.5;
+.harness svg.is-replaced {
   opacity: 0;
+  visibility: hidden;
 }
 
-.h-glow.hit {
-  animation: h-hit 1.1s var(--ease);
+/* The canvas is painted in the page colour; a soft mask feathers its edges into the page. */
+.harness-gl {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.8s var(--ease);
+  mask-image: radial-gradient(ellipse 58% 60% at 50% 50%, #000 78%, transparent 100%);
 }
 
-.h-label,
-.h-label-knockout {
+.harness-gl.on {
+  opacity: 1;
+}
+
+@media (max-width: 600px) {
+  .harness-stage {
+    aspect-ratio: 1.7;
+  }
+}
+
+/* The flat plan of the workspace: the fallback for reduced motion or no WebGL, and the placeholder while 3D loads. */
+
+.hd-wall {
+  fill: var(--surface);
+  stroke: var(--advanced);
+  stroke-opacity: 0.5;
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+
+.hd-wall.hit {
+  animation: hd-gate 0.9s var(--ease);
+}
+
+.hd-part,
+.hd-user,
+.hd-turn,
+.hd-tool text,
+.hd-model-label {
   font-family: var(--mono);
-  font-size: 8.5px;
+}
+
+.hd-part {
+  font-size: 9px;
   letter-spacing: 0.14em;
   fill: var(--muted);
 }
 
-/* Drawn first, so the ring stroke is hidden behind the curved label without clipping its letters. */
-.h-label-knockout {
-  fill: var(--bg);
-  stroke: var(--bg);
-  stroke-width: 7px;
-  stroke-linejoin: round;
+.hd-guard {
+  fill: var(--advanced);
 }
 
-.h-tool-node {
-  fill: var(--bg);
-  stroke: var(--core);
-  stroke-width: 1.5;
-}
-
-.h-tool-pulse {
-  fill: var(--core);
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-.h-tool.hit .h-tool-pulse {
-  animation: h-ping 0.8s ease-out;
-}
-
-.h-tool.hit .h-tool-node {
-  animation: h-fill 0.8s var(--ease);
-}
-
-.h-tool-label {
-  font-family: var(--mono);
-  font-size: 9px;
+.hd-user {
+  font-size: 11px;
   fill: var(--muted);
-  paint-order: stroke;
-  stroke: var(--bg);
-  stroke-width: 5px;
+}
+
+.hd-track {
+  fill: none;
+  stroke: var(--muted);
+  stroke-opacity: 0.5;
+  stroke-width: 1.25;
   stroke-linejoin: round;
 }
 
-.h-deposit {
-  fill: var(--memory);
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: h-deposit 0.6s var(--ease);
+.hd-arrow {
+  fill: var(--muted);
+  fill-opacity: 0.75;
 }
 
-.h-packet,
-.h-trail {
-  --pc: var(--text);
+.hd-route {
+  fill: none;
+  stroke-width: 2;
+  stroke-opacity: 0.85;
+  stroke-linejoin: round;
 }
 
-.h-packet circle {
-  fill: var(--pc);
+/* The station the run is at now. */
+.hd-part.on,
+.hd-user.on {
+  fill: var(--accent);
+  font-weight: 600;
 }
 
-.h-packet .h-packet-halo {
-  opacity: 0.18;
+.hd-tool.on text {
+  font-weight: 600;
 }
 
-.h-trail {
-  stroke: var(--pc);
-  stroke-width: 2.5;
-  stroke-linecap: round;
+/* Each tool's call number in this run. */
+.hd-call circle {
+  fill: var(--core);
 }
 
-.h-core-body {
-  fill: var(--ink);
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: h-breathe 4.5s ease-in-out infinite;
-}
-
-.h-core-label {
-  font-family: var(--mono);
+.hd-call text {
   font-size: 9px;
+  font-weight: 600;
+  fill: var(--bg);
+}
+
+.hd-tray {
+  fill: var(--surface-2);
+}
+
+.hd-card {
+  animation: hd-card 0.4s var(--ease);
+}
+
+.hd-model-body {
+  fill: var(--ink);
+  stroke: var(--accent);
+  stroke-width: 0;
+  transition: stroke-width 0.3s var(--ease);
+}
+
+.hd-model.thinking .hd-model-body {
+  stroke-width: 3;
+  animation: hd-think 0.9s ease-in-out infinite;
+}
+
+.hd-model-label {
+  font-size: 9.5px;
   letter-spacing: 0.16em;
   fill: var(--on-ink);
 }
 
-.h-halo {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 1.25;
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
+.hd-turn {
+  font-size: 10px;
+  fill: var(--accent);
 }
 
-.h-core.thinking .h-halo {
-  animation: h-halo 1s ease-out infinite;
+.hd-tool rect {
+  fill: var(--surface);
+  stroke: var(--core);
+  stroke-width: 1.5;
+  transition: fill 0.2s var(--ease);
+}
+
+.hd-tool.running rect {
+  fill: color-mix(in srgb, var(--core) 18%, var(--surface));
+}
+
+.hd-tool text {
+  font-size: 10px;
+  fill: var(--text);
+}
+
+.hd-packet {
+  --pc: var(--text);
+  fill: var(--pc);
+}
+
+.harness-steps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 0;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--mono);
+  font-size: 0.6875rem;
+  color: var(--muted);
+}
+
+.harness-steps li {
+  padding: 2px 7px;
+  border-radius: 999px;
+  opacity: 0.5;
+  white-space: nowrap;
+  transition: opacity 0.25s var(--ease), background-color 0.25s var(--ease), color 0.25s var(--ease);
+}
+
+/* The arrows between steps, so the strip reads in order. */
+.harness-steps li.sep {
+  padding: 2px 1px;
+  opacity: 0.6;
+}
+
+.harness-steps li.done {
+  opacity: 0.85;
+}
+
+.harness-steps li.on {
+  opacity: 1;
+  background: var(--ink);
+  color: var(--on-ink);
 }
 
 .harness-caption {
   height: 1.5em;
+  white-space: nowrap;
+  transition: color 0.2s var(--ease);
   margin: 6px 0 28px;
   font-family: var(--mono);
   font-size: 0.8125rem;
@@ -1027,69 +1112,36 @@ button:focus-visible {
   color: var(--muted);
 }
 
-@keyframes h-spin {
-  to {
-    transform: rotate(360deg);
-  }
+.harness-caption.about {
+  color: var(--text);
 }
 
-@keyframes h-hit {
+@keyframes hd-gate {
   0% {
-    opacity: 0.9;
-    stroke-width: 4;
+    stroke-opacity: 1;
+    stroke-width: 3;
   }
   100% {
-    opacity: 0;
-    stroke-width: 1.25;
+    stroke-opacity: 0.5;
+    stroke-width: 1.5;
   }
 }
 
-@keyframes h-ping {
-  0% {
-    opacity: 0.45;
-    transform: scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(3.2);
-  }
-}
-
-@keyframes h-fill {
-  0%,
-  60% {
-    fill: var(--core);
-  }
-}
-
-@keyframes h-deposit {
+@keyframes hd-card {
   from {
     opacity: 0;
-    transform: scale(2.4);
+    transform: translateY(-8px);
   }
 }
 
-@keyframes h-breathe {
+@keyframes hd-think {
   50% {
-    transform: scale(1.05);
-  }
-}
-
-@keyframes h-halo {
-  0% {
-    opacity: 0.5;
-    transform: scale(1);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.7);
+    stroke-opacity: 0.4;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .harness,
-  .h-track,
-  .h-core-body {
+  .harness {
     animation: none;
   }
 }
@@ -2514,8 +2566,7 @@ button:focus-visible {
   gap: 1px;
   padding: 8px 10px;
   border-radius: 10px;
-  background: var(--surface);
-  border-left: 3px solid var(--req);
+  background: color-mix(in srgb, var(--req) 8%, var(--surface));
   animation: req-in 0.35s var(--ease) backwards;
 }
 

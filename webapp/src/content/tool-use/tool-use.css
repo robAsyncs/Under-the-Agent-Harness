@@ -182,7 +182,7 @@
 }
 
 .tu-ba-col.bad {
-  --side: #c2412d;
+  --side: var(--danger);
 }
 .tu-ba-col.good {
   --side: var(--memory);

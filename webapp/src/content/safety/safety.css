@@ -60,8 +60,8 @@
 }
 
 .sf-hidden.shown {
-  color: #c2412d;
-  background: color-mix(in srgb, #c2412d 10%, transparent);
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
   border-radius: 6px;
   padding: 4px 6px;
   user-select: text;
@@ -211,7 +211,7 @@
 }
 
 .sf-dots span.on {
-  background: #c2412d;
+  background: var(--danger);
   box-shadow: none;
 }
 
@@ -244,7 +244,7 @@
 }
 
 .sf-tri.danger .sf-tri-svg line {
-  stroke: #c2412d;
+  stroke: var(--danger);
   stroke-width: 2.5;
 }
 
@@ -255,7 +255,7 @@
 }
 
 .sf-tri.danger .sf-tri-center {
-  fill: #c2412d;
+  fill: var(--danger);
 }
 
 .sf-leg {
@@ -296,7 +296,7 @@
 }
 
 .sf-tri.danger .sf-leg.on {
-  border-color: #c2412d;
+  border-color: var(--danger);
 }
 
 .sf-leg-private {
@@ -376,11 +376,11 @@
 }
 
 .sf-layer.caught {
-  background: color-mix(in srgb, #c2412d 10%, var(--surface));
+  background: color-mix(in srgb, var(--danger) 10%, var(--surface));
 }
 
 .sf-layer.caught em {
-  color: #c2412d;
+  color: var(--danger);
 }
 
 .sf-layer.skip {
@@ -569,8 +569,8 @@
   background: var(--planning-bg);
 }
 .sf-access-irreversible {
-  color: #c2412d;
-  background: color-mix(in srgb, #c2412d 12%, var(--surface));
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -609,7 +609,7 @@
 }
 
 .sf-audit li.bad {
-  background: color-mix(in srgb, #c2412d 10%, var(--surface));
+  background: color-mix(in srgb, var(--danger) 10%, var(--surface));
 }
 
 .sf-audit code {
@@ -630,7 +630,7 @@
 }
 
 .sf-audit li.bad .sf-audit-what code {
-  color: #c2412d;
+  color: var(--danger);
   font-weight: 600;
 }
 
@@ -679,7 +679,7 @@
 }
 
 .sf-jit-bar.standing {
-  background: color-mix(in srgb, #c2412d 55%, var(--surface));
+  background: color-mix(in srgb, var(--danger) 55%, var(--surface));
 }
 
 .sf-jit-now {

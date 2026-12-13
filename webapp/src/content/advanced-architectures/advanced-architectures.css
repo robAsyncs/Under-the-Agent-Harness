@@ -176,7 +176,7 @@
 
 .arc-tree ul .arc-failed::before {
   content: '✕';
-  color: #c2412d;
+  color: var(--danger);
 }
 
 .arc-tree ul .arc-dropped::before {
@@ -198,7 +198,7 @@
 }
 
 .arc-failed > span {
-  color: #c2412d;
+  color: var(--danger);
 }
 
 .arc-dropped > span {
@@ -280,8 +280,8 @@
   background: var(--planning-bg);
 }
 .arc-rule-deny {
-  color: #c2412d;
-  background: color-mix(in srgb, #c2412d 12%, var(--surface));
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
 }
 
 .arc-ask {
@@ -319,7 +319,7 @@
 }
 
 .arc-result.error {
-  background: color-mix(in srgb, #c2412d 8%, var(--surface));
+  background: color-mix(in srgb, var(--danger) 8%, var(--surface));
 }
 
 .arc-after {
@@ -403,8 +403,8 @@
 }
 
 .arc-rating.impossible {
-  color: #c2412d;
-  background: color-mix(in srgb, #c2412d 12%, var(--surface));
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
 }
 
 .arc-thought.pruned > .arc-thought-row {
@@ -454,7 +454,7 @@
 
 .arc-pg-mutex {
   fill: none;
-  stroke: #c2412d;
+  stroke: var(--danger);
   stroke-width: 1.5;
   stroke-dasharray: 5 4;
 }
@@ -462,7 +462,7 @@
 .arc-pg-mutex-label {
   font-size: 11px;
   font-weight: 600;
-  fill: #c2412d;
+  fill: var(--danger);
 }
 
 .arc-pg-fact rect {
@@ -472,7 +472,7 @@
 }
 
 .arc-pg-fact.mutex rect {
-  stroke: #c2412d;
+  stroke: var(--danger);
 }
 
 .arc-pg-fact.goal rect {
@@ -705,8 +705,8 @@
 }
 
 .arc-crash-event.crash {
-  background: color-mix(in srgb, #c2412d 8%, var(--surface-2));
-  color: #c2412d;
+  background: color-mix(in srgb, var(--danger) 8%, var(--surface-2));
+  color: var(--danger);
 }
 
 .arc-crash-side {
@@ -730,7 +730,7 @@
 }
 
 .arc-inbox.twice {
-  color: #c2412d;
+  color: var(--danger);
 }
 
 .arc-crash-check {

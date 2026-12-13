@@ -1,105 +1,43 @@
-import { useEffect, useRef, useState } from 'react'
+import { Fragment, lazy, Suspense, useEffect, useRef, useState } from 'react'
+import {
+  ARROWS,
+  CARD_COLOR,
+  CONTEXT,
+  MODEL,
+  packetAt,
+  PARTS,
+  RunPlayer,
+  TOOL_SIZE,
+  TOOLS,
+  TRACKS,
+  USER,
+  WORKSPACE,
+  type CardKind,
+  type PartId,
+  type Pt,
+  type Station,
+} from './harnessRun'
+import { canUse3d } from './three/support'
 
-/** Cross-section of an agent harness: the model at the centre, wrapped in the layers around it. */
+/**
+ * The home-page hero: an agent's workspace, with the model in the middle, its context window growing
+ * card by card, its tools to one side and the guardrails around it all, while one agent turn plays out.
+ * Drawn in 3D where it can be; this flat plan of the same workspace is the fallback, and what shows
+ * while the 3D one loads.
+ */
 
-const C = 200
-const CORE_R = 34
-const OUTSIDE = 222
+// Three.js is loaded only when the hero can show it, and in its own chunk.
+const HarnessCanvas = lazy(() => import('./three/HarnessCanvas'))
 
-type RingId = 'prompt' | 'context' | 'tools' | 'loop' | 'guardrails'
+// Workspace plan units to SVG units.
+const K = 48
+const OX = 5.9
+const OZ = 2.3
+const sx = (x: number) => (x + OX) * K
+const sy = (z: number) => (z + OZ) * K
+const VIEW = { w: (4.7 + OX) * K, h: (2.4 + OZ) * K }
 
-const RINGS: { id: RingId; label: string; r: number; color: string; dash: string; spin: number }[] = [
-  { id: 'prompt', label: 'SYSTEM PROMPT', r: 64, color: 'var(--accent)', dash: '2 5', spin: 70 },
-  { id: 'context', label: 'CONTEXT', r: 94, color: 'var(--memory)', dash: '10 6', spin: -95 },
-  { id: 'tools', label: 'TOOLS', r: 124, color: 'var(--core)', dash: '1 7', spin: 120 },
-  { id: 'loop', label: 'AGENT LOOP', r: 154, color: 'var(--planning)', dash: '26 9', spin: -160 },
-  { id: 'guardrails', label: 'GUARDRAILS', r: 184, color: 'var(--advanced)', dash: '3 3', spin: 220 },
-]
-const radius = (id: RingId) => RINGS.find((r) => r.id === id)!.r
-
-const TOOLS = [
-  { name: 'search', angle: 22 },
-  { name: 'read_file', angle: 128 },
-  { name: 'bash', angle: 206 },
-  { name: 'edit', angle: 328 },
-]
-
-type Seg =
-  | {
-      kind: 'move'
-      angle: number
-      from: number
-      to: number
-      dur: number
-      caption: string
-      color: string
-      flash: RingId[]
-      deposit?: boolean
-      fade?: 'in' | 'out'
-    }
-  | { kind: 'think'; dur: number; caption: string; loop?: boolean }
-  | { kind: 'tool'; tool: number; dur: number; caption: string }
-  | { kind: 'rest'; dur: number }
-
-function buildRun(): Seg[] {
-  const enter = 200 + Math.random() * 140
-  const calls = [...TOOLS.keys()].sort(() => Math.random() - 0.5).slice(0, 1 + Math.floor(Math.random() * 3))
-  const segs: Seg[] = [
-    {
-      kind: 'move',
-      angle: enter,
-      from: OUTSIDE,
-      to: CORE_R,
-      dur: 2000,
-      caption: 'user message',
-      color: 'var(--text)',
-      flash: ['guardrails', 'context', 'prompt'],
-      fade: 'in',
-    },
-    { kind: 'think', dur: 1300, caption: 'model thinking…' },
-  ]
-  for (const i of calls) {
-    const { name, angle } = TOOLS[i]
-    const toolR = radius('tools')
-    segs.push(
-      { kind: 'move', angle, from: CORE_R, to: toolR, dur: 900, caption: `tool_use · ${name}`, color: 'var(--core)', flash: ['tools'] },
-      { kind: 'tool', tool: i, dur: 800, caption: `running ${name}…` },
-      {
-        kind: 'move',
-        angle,
-        from: toolR,
-        to: CORE_R,
-        dur: 1000,
-        caption: 'tool_result → context',
-        color: 'var(--memory)',
-        flash: ['context'],
-        deposit: true,
-      },
-      { kind: 'think', dur: 1100, caption: 'next turn of the loop', loop: true },
-    )
-  }
-  segs.push(
-    {
-      kind: 'move',
-      angle: (enter + 180) % 360,
-      from: CORE_R,
-      to: OUTSIDE,
-      dur: 2000,
-      caption: 'end_turn · final answer',
-      color: 'var(--accent)',
-      flash: ['guardrails'],
-      fade: 'out',
-    },
-    { kind: 'rest', dur: 1800 },
-  )
-  return segs
-}
-
-const ease = (p: number) => (p < 0.5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2)
-const polar = (r: number, deg: number) => {
-  const a = (deg * Math.PI) / 180
-  return [C + r * Math.cos(a), C + r * Math.sin(a)] as const
-}
+const CARD_ROW = 4
 
 function restart(el: Element | null | undefined, cls: string) {
   if (!el) return
@@ -108,197 +46,238 @@ function restart(el: Element | null | undefined, cls: string) {
   el.classList.add(cls)
 }
 
+const points = (path: Pt[]) => path.map(([x, z]) => `${sx(x)},${sy(z)}`).join(' ')
+
 export function HarnessDiagram() {
   const [reduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [use3d] = useState(canUse3d)
+  const [glReady, setGlReady] = useState(false)
+  const [visible, setVisible] = useState(true)
   const [caption, setCaption] = useState('')
-  const [deposits, setDeposits] = useState<{ id: number; angle: number }[]>([])
+  const [hover, setHover] = useState<PartId | null>(null)
+  const [cards, setCards] = useState<CardKind[]>(['system', 'user'])
+  const [turn, setTurn] = useState(0)
+  const [route, setRoute] = useState<{ path: Pt[]; color: string } | null>(null)
+  const [steps, setSteps] = useState<string[]>([])
+  const [step, setStep] = useState(0)
+  const [at, setAt] = useState<Station>('')
+  const [calls, setCalls] = useState<number[]>(() => TOOLS.map(() => 0))
 
   const rootRef = useRef<HTMLDivElement>(null)
-  const coreRef = useRef<SVGGElement>(null)
-  const packetRef = useRef<SVGGElement>(null)
-  const trailRef = useRef<SVGLineElement>(null)
-  const glowRefs = useRef<Partial<Record<RingId, SVGCircleElement | null>>>({})
+  const visibleRef = useRef(true)
+  const modelRef = useRef<SVGGElement>(null)
+  const packetRef = useRef<SVGCircleElement>(null)
+  const wallRef = useRef<SVGRectElement>(null)
   const toolRefs = useRef<(SVGGElement | null)[]>([])
 
   useEffect(() => {
-    if (reduced) return
-    const packet = packetRef.current!
-    const trail = trailRef.current!
-    let visible = true
-    const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting))
+    const io = new IntersectionObserver(([e]) => {
+      visibleRef.current = e.isIntersecting
+      setVisible(e.isIntersecting)
+    })
     io.observe(rootRef.current!)
+    return () => io.disconnect()
+  }, [])
 
-    let segs = buildRun()
-    let i = 0
-    let t = 0
-    let crossed = new Set<RingId>()
+  // The flat run. It stops once the 3D hero has taken over.
+  useEffect(() => {
+    if (reduced || glReady) return
+    const packet = packetRef.current!
     let last = performance.now()
     let raf = 0
-    let depositId = 0
 
-    const begin = () => {
-      const seg = segs[i]
-      crossed = new Set()
-      if (seg.kind !== 'rest') setCaption(seg.caption)
-      packet.style.opacity = seg.kind === 'move' ? '1' : '0'
-      trail.style.opacity = '0'
-      if (seg.kind === 'move') packet.style.setProperty('--pc', seg.color)
-      if (seg.kind === 'think') {
-        coreRef.current?.classList.add('thinking')
-        if (seg.loop) restart(glowRefs.current.loop, 'hit')
-      }
-      if (seg.kind === 'tool') restart(toolRefs.current[seg.tool], 'hit')
-      if (seg.kind === 'rest') setDeposits([])
-    }
-    const end = () => {
-      if (segs[i].kind === 'think') coreRef.current?.classList.remove('thinking')
-    }
+    const player = new RunPlayer({
+      begin: (seg) => {
+        if (seg.kind !== 'rest') setCaption(seg.caption)
+        setStep(seg.step)
+        setAt(seg.at)
+        packet.style.opacity = '0'
+        setRoute(seg.kind === 'move' ? { path: seg.path, color: seg.color } : null)
+        if (seg.kind === 'move') packet.style.setProperty('--pc', `var(${seg.color})`)
+        if (seg.kind === 'think') {
+          modelRef.current?.classList.add('thinking')
+          setTurn(seg.turn)
+        }
+        if (seg.kind === 'tool') {
+          toolRefs.current[seg.tool]?.classList.add('running')
+          setCalls((c) => c.map((n, i) => (i === seg.tool ? seg.call : n)))
+        }
+        if (seg.kind === 'rest') setTurn(0)
+      },
+      end: (seg) => {
+        if (seg.kind === 'think') modelRef.current?.classList.remove('thinking')
+        if (seg.kind === 'tool') toolRefs.current[seg.tool]?.classList.remove('running')
+      },
+      cards: setCards,
+      gate: () => restart(wallRef.current, 'hit'),
+      run: (s) => {
+        setSteps(s)
+        setCalls(TOOLS.map(() => 0))
+      },
+    })
 
     const frame = (now: number) => {
-      const dt = visible && !document.hidden ? Math.min(now - last, 50) : 0
+      const dt = visibleRef.current && !document.hidden ? Math.min(now - last, 50) : 0
       last = now
-      t += dt
-      const seg = segs[i]
-      const p = Math.min(1, t / seg.dur)
-
+      player.step(dt)
+      const seg = player.seg
       if (seg.kind === 'move') {
-        const r = seg.from + (seg.to - seg.from) * ease(p)
-        const dir = Math.sign(seg.to - seg.from)
-        const [x, y] = polar(r, seg.angle)
-        const [tx, ty] = polar(Math.max(CORE_R, r - dir * 26), seg.angle)
-        packet.setAttribute('transform', `translate(${x} ${y})`)
-        trail.setAttribute('x1', String(tx))
-        trail.setAttribute('y1', String(ty))
-        trail.setAttribute('x2', String(x))
-        trail.setAttribute('y2', String(y))
-        trail.style.setProperty('--pc', seg.color)
-        const o = seg.fade === 'in' ? Math.min(1, p * 4) : seg.fade === 'out' ? Math.min(1, (1 - p) * 4) : 1
-        packet.style.opacity = String(o)
-        trail.style.opacity = String(o * 0.45)
-
-        for (const id of seg.flash) {
-          const ringR = radius(id)
-          if (!crossed.has(id) && (r - ringR) * dir >= 0) {
-            crossed.add(id)
-            restart(glowRefs.current[id], 'hit')
-            if (id === 'context' && seg.deposit) {
-              const angle = seg.angle
-              setDeposits((d) => [...d, { id: depositId++, angle }])
-            }
-          }
-        }
-      }
-
-      if (p >= 1) {
-        end()
-        i += 1
-        t = 0
-        if (i >= segs.length) {
-          segs = buildRun()
-          i = 0
-        }
-        begin()
+        const { x, z, opacity } = packetAt(seg, player.progress)
+        packet.setAttribute('cx', String(sx(x)))
+        packet.setAttribute('cy', String(sy(z)))
+        packet.style.opacity = String(opacity)
       }
       raf = requestAnimationFrame(frame)
     }
-
-    begin()
     raf = requestAnimationFrame(frame)
-    return () => {
-      cancelAnimationFrame(raf)
-      io.disconnect()
-    }
-  }, [reduced])
+    return () => cancelAnimationFrame(raf)
+  }, [reduced, glReady])
+
+  const tray = {
+    x: sx(CONTEXT.x - CONTEXT.w / 2),
+    y: sy(CONTEXT.z - CONTEXT.d / 2),
+    w: CONTEXT.w * K,
+    h: CONTEXT.d * K,
+  }
 
   return (
     <div className="harness" ref={rootRef}>
-      <svg
-        viewBox="0 0 400 400"
-        role="img"
-        aria-label="Cross-section of an agent harness: the model at the centre, wrapped by the system prompt, context, tools, the agent loop, and guardrails."
-      >
-        <defs>
-          {RINGS.map(({ id, r }) => (
-            <path key={id} id={`h-arc-${id}`} d={`M ${C - r} ${C} A ${r} ${r} 0 0 1 ${C + r} ${C}`} />
-          ))}
-        </defs>
-
-        {RINGS.map(({ id, r, color, dash, spin }) => (
-          <g key={id} style={{ '--ring': color } as React.CSSProperties}>
-            <circle
-              className="h-track"
-              cx={C}
-              cy={C}
-              r={r}
-              strokeDasharray={dash}
-              style={{ animationDuration: `${Math.abs(spin)}s`, animationDirection: spin < 0 ? 'reverse' : 'normal' }}
-            />
-            <circle
-              className="h-glow"
-              cx={C}
-              cy={C}
-              r={r}
-              ref={(el) => {
-                glowRefs.current[id] = el
-              }}
-            />
-          </g>
-        ))}
-
-        <g className="h-deposits">
-          {deposits.map((d) => {
-            const [x, y] = polar(radius('context'), d.angle)
-            return <circle key={d.id} className="h-deposit" cx={x} cy={y} r={3.5} />
-          })}
-        </g>
-
-        {['h-label-knockout', 'h-label'].map((cls) =>
-          RINGS.map(({ id, label }) => (
-            <text key={`${cls}-${id}`} className={cls} dominantBaseline="central" aria-hidden={cls !== 'h-label'}>
-              <textPath href={`#h-arc-${id}`} startOffset="50%" textAnchor="middle">
-                {label}
-              </textPath>
-            </text>
-          )),
+      <div className="harness-stage">
+        {use3d && (
+          <div className={`harness-gl${glReady ? ' on' : ''}`}>
+            <Suspense fallback={null}>
+              <HarnessCanvas
+                active={visible}
+                onReady={() => setGlReady(true)}
+                onCaption={setCaption}
+                onSteps={setSteps}
+                onStep={setStep}
+                onHover={setHover}
+              />
+            </Suspense>
+          </div>
         )}
+        <svg
+          className={glReady ? 'is-replaced' : undefined}
+          viewBox={`0 0 ${VIEW.w} ${VIEW.h}`}
+          role="img"
+          aria-label="An agent's workspace: a message comes in from the user and is added to the context window; the model reads the context, calls tools, and each tool result is added to the context, until the model answers. Guardrails surround it all."
+        >
+          {/* Guardrails around the workspace */}
+          <rect
+            ref={wallRef}
+            className="hd-wall"
+            x={sx(WORKSPACE.x0)}
+            y={sy(WORKSPACE.z0)}
+            width={(WORKSPACE.x1 - WORKSPACE.x0) * K}
+            height={(WORKSPACE.z1 - WORKSPACE.z0) * K}
+            rx={14}
+          />
+          <text className="hd-part hd-guard" x={sx(WORKSPACE.x0) + 12} y={sy(WORKSPACE.z1) - 10}>
+            GUARDRAILS
+          </text>
 
-        {TOOLS.map(({ name, angle }, i) => {
-          const [x, y] = polar(radius('tools'), angle)
-          const right = Math.cos((angle * Math.PI) / 180) >= 0
-          return (
+          {/* The tracks messages run along, and which way */}
+          {TRACKS.map((t, i) => (
+            <polyline key={i} className="hd-track" points={points(t)} />
+          ))}
+          {ARROWS.map((a, i) => (
+            <path
+              key={i}
+              className="hd-arrow"
+              d="M5 0 L-3 -4 L-3 4 Z"
+              transform={`translate(${sx(a.x)} ${sy(a.z)}) rotate(${(a.angle * 180) / Math.PI})`}
+            />
+          ))}
+
+          <text className={`hd-user${at === 'user' ? ' on' : ''}`} x={sx(USER[0])} y={sy(USER[1])} textAnchor="middle" dominantBaseline="central">
+            user
+          </text>
+
+          {route && <polyline className="hd-route" points={points(route.path)} style={{ stroke: `var(${route.color})` }} />}
+
+          {/* The context window: one row per message */}
+          <rect className="hd-tray" x={tray.x - 6} y={tray.y - 6} width={tray.w + 12} height={tray.h + 12} rx={6} />
+          {cards.map((kind, i) => (
+            <rect
+              key={i}
+              className="hd-card"
+              x={tray.x}
+              y={tray.y + tray.h - (i + 1) * CARD_ROW}
+              width={tray.w}
+              height={CARD_ROW - 1}
+              rx={1}
+              style={{ fill: `var(${CARD_COLOR[kind]})` }}
+            />
+          ))}
+          <text className={`hd-part${at === 'context' ? ' on' : ''}`} x={tray.x + tray.w / 2} y={tray.y + tray.h + 22} textAnchor="middle">
+            CONTEXT · {cards.length}
+          </text>
+
+          {/* The model */}
+          <g ref={modelRef} className="hd-model">
+            <rect
+              className="hd-model-body"
+              x={sx(MODEL.x - MODEL.w / 2)}
+              y={sy(MODEL.z - MODEL.d / 2)}
+              width={MODEL.w * K}
+              height={MODEL.d * K}
+              rx={8}
+            />
+            <text className="hd-model-label" x={sx(MODEL.x)} y={sy(MODEL.z)} textAnchor="middle" dominantBaseline="central">
+              MODEL
+            </text>
+          </g>
+          <text className="hd-turn" x={sx(MODEL.x)} y={sy(MODEL.z - MODEL.d / 2) - 10} textAnchor="middle">
+            {turn ? `turn ${turn}` : ''}
+          </text>
+
+          {/* The tools */}
+          {TOOLS.map((t, i) => (
             <g
-              key={name}
-              className="h-tool"
+              key={t.name}
+              className={`hd-tool${at === `tool:${t.name}` ? ' on' : ''}`}
               ref={(el) => {
                 toolRefs.current[i] = el
               }}
             >
-              <circle className="h-tool-pulse" cx={x} cy={y} r={5} />
-              <circle className="h-tool-node" cx={x} cy={y} r={4.5} />
-              <text className="h-tool-label" x={x + (right ? 9 : -9)} y={y} textAnchor={right ? 'start' : 'end'} dominantBaseline="central">
-                {name}
+              <rect
+                x={sx(t.x - TOOL_SIZE.w / 2)}
+                y={sy(t.z - TOOL_SIZE.d / 2)}
+                width={TOOL_SIZE.w * K}
+                height={TOOL_SIZE.d * K}
+                rx={6}
+              />
+              <text x={sx(t.x)} y={sy(t.z)} textAnchor="middle" dominantBaseline="central">
+                {t.name}
               </text>
+              {calls[i] > 0 && (
+                <g className="hd-call" transform={`translate(${sx(t.x - TOOL_SIZE.w / 2)} ${sy(t.z - TOOL_SIZE.d / 2)})`}>
+                  <circle r={8} />
+                  <text textAnchor="middle" dominantBaseline="central">
+                    {calls[i]}
+                  </text>
+                </g>
+              )}
             </g>
-          )
-        })}
+          ))}
 
-        <line ref={trailRef} className="h-trail" />
-        <g ref={packetRef} className="h-packet" style={{ opacity: 0 }}>
-          <circle r={8} className="h-packet-halo" />
-          <circle r={3.75} />
-        </g>
-
-        <g ref={coreRef} className="h-core">
-          <circle className="h-halo" cx={C} cy={C} r={CORE_R} />
-          <circle className="h-core-body" cx={C} cy={C} r={CORE_R} />
-          <text className="h-core-label" x={C} y={C} textAnchor="middle" dominantBaseline="central">
-            MODEL
-          </text>
-        </g>
-      </svg>
+          <circle ref={packetRef} className="hd-packet" r={6} style={{ opacity: 0 }} />
+        </svg>
+      </div>
+      {!reduced && steps.length > 0 && (
+        <ol className="harness-steps" aria-hidden="true">
+          {steps.map((label, i) => (
+            <Fragment key={i}>
+              {i > 0 && <li className="sep">→</li>}
+              <li className={i === step ? 'on' : i < step ? 'done' : undefined}>{label}</li>
+            </Fragment>
+          ))}
+        </ol>
+      )}
       {!reduced && (
-        <div className="harness-caption" aria-hidden="true">
-          {caption}
+        <div className={`harness-caption${hover ? ' about' : ''}`} aria-hidden="true">
+          {hover ? `${PARTS[hover].label} · ${PARTS[hover].about}` : caption}
         </div>
       )}
     </div>

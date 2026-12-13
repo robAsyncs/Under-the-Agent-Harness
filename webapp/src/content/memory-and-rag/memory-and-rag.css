@@ -124,7 +124,7 @@
   --fate: var(--planning);
 }
 .mem-store.lost {
-  --fate: #c2412d;
+  --fate: var(--danger);
 }
 
 .mem-fate {
@@ -295,7 +295,7 @@
 }
 
 .mem-chunk-verdict.bad {
-  background: color-mix(in srgb, #c2412d 8%, var(--surface));
+  background: color-mix(in srgb, var(--danger) 8%, var(--surface));
 }
 
 /* RAG pipeline */
@@ -536,7 +536,7 @@
 
 .mem-ctx-seg.drop,
 .mem-ctx-legend .drop {
-  --fate: #c2412d;
+  --fate: var(--danger);
 }
 
 .mem-ctx-legend {
@@ -634,8 +634,8 @@
   background: color-mix(in srgb, var(--memory) 9%, var(--surface));
 }
 .mem-rt li.answer.bad {
-  --kind: #c2412d;
-  background: color-mix(in srgb, #c2412d 8%, var(--surface));
+  --kind: var(--danger);
+  background: color-mix(in srgb, var(--danger) 8%, var(--surface));
 }
 
 .mem-rt-kind {

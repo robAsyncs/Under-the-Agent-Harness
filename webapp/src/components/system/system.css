@@ -440,11 +440,11 @@
 }
 
 .sys-fails {
-  background: color-mix(in srgb, #c2412d 9%, var(--surface));
+  background: color-mix(in srgb, var(--danger) 9%, var(--surface));
 }
 
 .sys-fails strong {
-  color: #c2412d;
+  color: var(--danger);
 }
 
 .sys-diff {

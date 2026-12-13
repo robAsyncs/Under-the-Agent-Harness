@@ -107,8 +107,8 @@
 }
 
 .ev-tries .bad {
-  color: #c2412d;
-  background: color-mix(in srgb, #c2412d 12%, var(--surface));
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
 }
 
 .ev-flags {
@@ -175,7 +175,7 @@
 }
 
 .ev-answers > li.wrong {
-  background: color-mix(in srgb, #c2412d 8%, var(--surface-2));
+  background: color-mix(in srgb, var(--danger) 8%, var(--surface-2));
 }
 
 .ev-answer {
@@ -211,7 +211,7 @@
 
 .ev-v-miss {
   color: var(--on-ink);
-  background: #c2412d;
+  background: var(--danger);
   text-transform: uppercase;
 }
 
@@ -299,7 +299,7 @@
   background: var(--memory);
 }
 .ev-span.error .ev-span-bar {
-  background: #c2412d;
+  background: var(--danger);
 }
 
 .ev-span-ms {
@@ -353,7 +353,7 @@
 }
 
 .ev-detail pre.error {
-  background: color-mix(in srgb, #c2412d 8%, var(--surface));
+  background: color-mix(in srgb, var(--danger) 8%, var(--surface));
 }
 
 .ev-detail-note {
@@ -556,7 +556,7 @@
 }
 
 .ev-paths > li.bad {
-  background: color-mix(in srgb, #c2412d 7%, var(--surface));
+  background: color-mix(in srgb, var(--danger) 7%, var(--surface));
 }
 
 .ev-paths-label {
@@ -584,7 +584,7 @@
 }
 
 .ev-paths > li.bad .ev-paths-verdict strong {
-  color: #c2412d;
+  color: var(--danger);
 }
 
 /* Tables and loop */

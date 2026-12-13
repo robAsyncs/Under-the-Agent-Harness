@@ -595,7 +595,7 @@
 }
 
 .llm-changed.noop {
-  background: color-mix(in srgb, #c2412d 18%, transparent);
+  background: color-mix(in srgb, var(--danger) 18%, transparent);
 }
 
 .llm-gsm {
@@ -612,7 +612,7 @@
 }
 
 .llm-wrong strong {
-  color: #c2412d;
+  color: var(--danger);
 }
 
 .llm-cot {
@@ -646,7 +646,7 @@
 }
 
 .llm-cot-answer.wrong .llm-cot-mark {
-  color: #c2412d;
+  color: var(--danger);
 }
 
 .llm-cot-answer.right .llm-cot-mark {

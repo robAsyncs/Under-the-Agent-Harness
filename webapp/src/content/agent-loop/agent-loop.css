@@ -170,7 +170,7 @@
 }
 
 .agl-stop {
-  background: color-mix(in srgb, #c2412d 8%, var(--surface));
+  background: color-mix(in srgb, var(--danger) 8%, var(--surface));
   font-size: 0.875rem;
 }
 
