@@ -26,5 +26,4 @@ export const advancedArchitectures: Topic = {
   ],
   project: 'A long-running agent that keeps its plan in a file, checkpoints after every step, resumes after a crash, and asks for approval before risky actions.',
   scenarios: ['trip', 'supervised'],
-  concepts: ['planning', 'reflection', 'approval'],
 }

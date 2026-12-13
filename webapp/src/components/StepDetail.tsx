@@ -1,4 +1,3 @@
-import { Link } from 'react-router'
 import { CONCEPT_BY_KIND } from '../data/concepts'
 import { CATEGORIES, LANES } from '../data/meta'
 import type { Step } from '../types'
@@ -35,9 +34,6 @@ export function StepDetail({ step, index, total }: Props) {
       <h3>{concept.title}</h3>
       <p>{step.note}</p>
       <Payload value={step.payload} />
-      <Link className="link" to={`/reference/${step.kind}`}>
-        Learn more →
-      </Link>
     </section>
   )
 }

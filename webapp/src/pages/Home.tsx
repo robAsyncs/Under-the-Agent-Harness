@@ -34,10 +34,6 @@ export function Home() {
             <span className="tile-eyebrow">Playground</span>
             <h3>Watch an agent run, step by step.</h3>
           </Link>
-          <Link className="tile" to="/reference">
-            <span className="tile-eyebrow">Reference</span>
-            <h3>Every agent action, with examples.</h3>
-          </Link>
         </div>
       </section>
     </div>

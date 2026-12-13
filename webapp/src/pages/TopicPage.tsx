@@ -1,6 +1,5 @@
 import { Fragment, useRef } from 'react'
 import { Link, useParams } from 'react-router'
-import { CONCEPT_BY_KIND } from '../data/concepts'
 import { SCENARIOS } from '../data/scenarios'
 import { GROUPS, TOPIC_BY_ID, TOPICS } from '../data/topics'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
@@ -75,11 +74,10 @@ export function TopicPage() {
         <div className="module-body" ref={bodyRef}>
           {topic.article ? <topic.article /> : <Outline sections={topic.sections} />}
 
-          {(scenarios.length > 0 || topic.concepts) && (
+          {scenarios.length > 0 && (
             <section className="topic">
               <h2 data-section="Interactive">Interactive</h2>
-              {scenarios.length > 0 && (
-                <div className="try-grid">
+              <div className="try-grid">
                   {scenarios.map((s) => (
                     <Link key={s.id} className="try-card" to={`/playground/${s.id}`}>
                       <strong>{s.title}</strong>
@@ -87,17 +85,7 @@ export function TopicPage() {
                       <span className="try-go">Open in Playground →</span>
                     </Link>
                   ))}
-                </div>
-              )}
-              {topic.concepts && (
-                <div className="seen-in">
-                  {topic.concepts.map((kind) => (
-                    <Link key={kind} to={`/reference/${kind}`}>
-                      {CONCEPT_BY_KIND[kind].title}
-                    </Link>
-                  ))}
-                </div>
-              )}
+              </div>
             </section>
           )}
 

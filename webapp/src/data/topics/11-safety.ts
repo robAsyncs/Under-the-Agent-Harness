@@ -31,6 +31,5 @@ export const safety: Topic = {
     { title: 'Moffatt v. Air Canada, 2024 BCCRT 149', url: 'https://www.canlii.org/en/bc/bccrt/doc/2024/2024bccrt149/2024bccrt149.html' },
   ],
   scenarios: ['supervised'],
-  concepts: ['guardrail', 'approval'],
   project: 'Try to break one of your own agents with prompt injection, then harden it.',
 }

@@ -59,12 +59,6 @@ export interface Concept {
   kind: ActionKind
   title: string
   category: Category
-  summary: string
-  description: string
-  whyItMatters: string
-  example: {
-    steps: Step[]
-  }
 }
 
 // ─── Topics ──────────────────────────────────────────────────
@@ -100,5 +94,4 @@ export interface Topic {
   project?: string
   /** Interactive scenarios (by id) and actions that illustrate this topic. */
   scenarios?: string[]
-  concepts?: ActionKind[]
 }

@@ -4,7 +4,6 @@ const NAV = [
   { to: '/topics', label: 'Topics' },
   { to: '/playground', label: 'Playground' },
   { to: '/system', label: 'System' },
-  { to: '/reference', label: 'Reference' },
 ]
 
 export function Layout() {

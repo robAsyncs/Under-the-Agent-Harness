@@ -29,5 +29,4 @@ export const llmApis: Topic = {
   ],
   project: 'A command-line chatbot with conversation memory that can switch personas via the system prompt.',
   scenarios: ['weather'],
-  concepts: ['system_prompt', 'user_prompt', 'llm_request', 'final_response'],
 }

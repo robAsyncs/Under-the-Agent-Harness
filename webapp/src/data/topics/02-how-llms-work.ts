@@ -26,5 +26,4 @@ export const howLlmsWork: Topic = {
     { title: 'DeepSeek-AI, "DeepSeek-R1" (2025)', url: 'https://arxiv.org/abs/2501.12948' },
   ],
   project: 'Explain to a friend, without notes, why an LLM can confidently state something false.',
-  concepts: ['llm_request', 'reasoning', 'context_management'],
 }

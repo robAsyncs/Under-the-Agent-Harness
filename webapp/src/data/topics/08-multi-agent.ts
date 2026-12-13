@@ -24,5 +24,4 @@ export const multiAgent: Topic = {
   ],
   project: 'A research agent where an orchestrator splits a question into subtopics, sends worker agents to research each, and combines the findings into a report.',
   scenarios: ['supervised'],
-  concepts: ['planning', 'subagent'],
 }

@@ -21,5 +21,4 @@ export const languageToAgents: Topic = {
     { title: 'Anthropic, "Building Effective Agents" (2024)', url: 'https://www.anthropic.com/engineering/building-effective-agents' },
   ],
   scenarios: ['weather'],
-  concepts: ['user_prompt', 'final_response', 'tool_call', 'observe'],
 }

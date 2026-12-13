@@ -25,7 +25,6 @@ npm run dev
 | `/` | Home: project title, then the list of topics |
 | `/topics`, `/topics/:topicId` | One page per topic from `ai-agents-learning-outline.md`: notes, interactive demos, what I built, sources |
 | `/playground/:scenarioId?step=N` | Step through a scripted agent run as a sequence diagram (User · Agent · LLM · Tools · Memory). ▶ play/pause (space), step (← →), speed 0.5–4× |
-| `/reference/:kind` | Each agent action on its own: explanation, example payload, and where it appears in the playground |
 
 Routing uses React Router with real paths, so the host must serve `index.html` for unknown paths
 (Vite's dev and preview servers already do; on Netlify/Vercel/etc. add an SPA rewrite).
