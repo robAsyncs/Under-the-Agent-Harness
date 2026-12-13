@@ -23,3 +23,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Python / Agent implementation
+.env
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+implementation/notes/
