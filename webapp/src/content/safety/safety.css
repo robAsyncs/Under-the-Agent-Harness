@@ -353,7 +353,6 @@
   align-items: baseline;
   padding: 8px 12px;
   border-radius: 8px;
-  border-left: 3px solid var(--memory);
   background: var(--surface-2);
   font-size: 0.8125rem;
   animation: row-in 0.35s var(--ease) both;
@@ -377,7 +376,6 @@
 }
 
 .sf-layer.caught {
-  border-left-color: #c2412d;
   background: color-mix(in srgb, #c2412d 10%, var(--surface));
 }
 
@@ -386,7 +384,6 @@
 }
 
 .sf-layer.skip {
-  border-left-color: var(--border-strong);
   opacity: 0.45;
 }
 

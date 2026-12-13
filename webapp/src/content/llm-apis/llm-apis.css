@@ -329,7 +329,6 @@
 .api-step {
   padding: 10px 12px;
   border-radius: var(--radius-sm);
-  border-left: 3px solid var(--step);
   background: color-mix(in srgb, var(--step) 6%, var(--surface));
   animation: row-in 0.35s var(--ease);
 }
@@ -526,7 +525,6 @@
   display: block;
   padding: 0 14px;
   color: var(--muted);
-  border-left: 3px solid transparent;
   transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
 }
 
@@ -537,7 +535,6 @@
 
 .api-anat-line.on {
   background: color-mix(in srgb, var(--accent) 12%, transparent);
-  border-left-color: var(--accent);
 }
 
 .api-anat-num {

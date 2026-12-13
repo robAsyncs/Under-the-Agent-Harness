@@ -82,13 +82,11 @@
   padding: 10px 14px;
   border-radius: var(--radius-sm);
   background: var(--surface-2);
-  border-left: 3px solid var(--core);
   font-size: 0.8125rem;
   line-height: 1.4;
 }
 
 .rsi-ladder li.meta {
-  border-left-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 8%, var(--surface-2));
 }
 
@@ -895,23 +893,20 @@
   gap: 2px;
   padding: 8px 12px;
   border-radius: var(--radius-sm);
-  border-left: 3px solid var(--core);
   background: var(--surface-2);
   font-size: 0.8125rem;
   line-height: 1.4;
 }
 
 .rsi-flow li.gate > div {
-  border-left-color: var(--planning);
+  background: color-mix(in srgb, var(--planning) 8%, var(--surface-2));
 }
 
 .rsi-flow li.recursive > div {
-  border-left-color: var(--accent);
   background: color-mix(in srgb, var(--accent) 8%, var(--surface-2));
 }
 
 .rsi-flow li.human > div {
-  border-left-color: var(--memory);
   background: var(--memory-bg);
 }
 

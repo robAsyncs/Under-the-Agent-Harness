@@ -35,14 +35,12 @@
 .arc-box {
   padding: 10px 12px;
   border-radius: var(--radius-sm);
-  border-top: 3px solid var(--core);
   background: color-mix(in srgb, var(--core) 7%, var(--surface));
   font-size: 0.8125rem;
   line-height: 1.35;
 }
 
 .arc-box.first {
-  border-top-color: var(--planning);
   background: color-mix(in srgb, var(--planning) 7%, var(--surface));
 }
 
@@ -312,7 +310,6 @@
   margin: 0;
   padding: 8px 10px;
   border-radius: 8px;
-  border-left: 3px solid var(--memory);
   background: var(--surface);
   font-family: var(--mono);
   font-size: 0.75rem;
@@ -322,7 +319,7 @@
 }
 
 .arc-result.error {
-  border-left-color: #c2412d;
+  background: color-mix(in srgb, #c2412d 8%, var(--surface));
 }
 
 .arc-after {
@@ -575,7 +572,6 @@
 .arc-session {
   padding: 10px 12px;
   border-radius: var(--radius-sm);
-  border-top: 3px solid var(--border-strong);
   background: var(--surface-2);
   font-size: 0.8125rem;
   line-height: 1.4;
@@ -583,7 +579,6 @@
 }
 
 .arc-session.current {
-  border-top-color: var(--planning);
   background: color-mix(in srgb, var(--planning) 7%, var(--surface));
 }
 
@@ -699,7 +694,6 @@
 
 .arc-crash-event {
   padding-left: 10px;
-  border-left: 3px solid var(--core);
   font-size: 0.8125rem;
   line-height: 1.4;
   overflow-wrap: anywhere;
@@ -707,11 +701,11 @@
 }
 
 .arc-crash-event.server {
-  border-left-color: var(--memory);
+  background: color-mix(in srgb, var(--memory) 9%, var(--surface-2));
 }
 
 .arc-crash-event.crash {
-  border-left-color: #c2412d;
+  background: color-mix(in srgb, #c2412d 8%, var(--surface-2));
   color: #c2412d;
 }
 

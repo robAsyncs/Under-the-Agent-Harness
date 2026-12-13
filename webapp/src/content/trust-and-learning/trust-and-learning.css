@@ -147,14 +147,13 @@
   gap: 3px;
   padding: 8px 12px;
   border-radius: var(--radius-sm);
-  border-left: 3px solid var(--memory);
   background: var(--surface-2);
   font-size: 0.8125rem;
   animation: row-in 0.35s var(--ease);
 }
 
 .tr-tasks li.bad {
-  border-left-color: #c2412d;
+  background: color-mix(in srgb, #c2412d 8%, var(--surface-2));
 }
 
 .tr-task-head {

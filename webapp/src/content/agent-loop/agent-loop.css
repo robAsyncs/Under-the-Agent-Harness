@@ -23,7 +23,6 @@
   gap: 6px;
   padding: 14px;
   border-radius: var(--radius-sm);
-  border-top: 3px solid color-mix(in srgb, var(--accent) calc(25% + var(--lvl) * 75%), var(--border-strong));
   background: color-mix(in srgb, var(--accent) calc(var(--lvl) * 9%), var(--surface));
   font-size: 0.8125rem;
   line-height: 1.4;
@@ -171,8 +170,7 @@
 }
 
 .agl-stop {
-  border-left: 3px solid #c2412d;
-  background: color-mix(in srgb, #c2412d 7%, var(--surface));
+  background: color-mix(in srgb, #c2412d 8%, var(--surface));
   font-size: 0.875rem;
 }
 
@@ -206,7 +204,6 @@
   align-items: baseline;
   padding: 7px 12px;
   border-radius: 8px;
-  border-left: 3px solid var(--tag);
   background: color-mix(in srgb, var(--tag) 6%, var(--surface));
   font-size: 0.875rem;
   line-height: 1.45;

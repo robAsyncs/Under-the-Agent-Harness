@@ -171,12 +171,11 @@
 .ev-answers > li {
   padding: 10px 12px;
   border-radius: var(--radius-sm);
-  border-left: 3px solid transparent;
   background: var(--surface-2);
 }
 
 .ev-answers > li.wrong {
-  border-left-color: #c2412d;
+  background: color-mix(in srgb, #c2412d 8%, var(--surface-2));
 }
 
 .ev-answer {
@@ -345,7 +344,6 @@
   margin: 0 0 6px;
   padding: 8px 10px;
   border-radius: 8px;
-  border-left: 3px solid var(--memory);
   background: var(--surface);
   font-family: var(--mono);
   font-size: 0.75rem;
@@ -355,7 +353,7 @@
 }
 
 .ev-detail pre.error {
-  border-left-color: #c2412d;
+  background: color-mix(in srgb, #c2412d 8%, var(--surface));
 }
 
 .ev-detail-note {
@@ -552,14 +550,13 @@
   gap: 8px;
   padding: 12px 14px;
   border: 1px solid var(--border);
-  border-top: 3px solid var(--memory);
   border-radius: var(--radius-sm);
   background: var(--surface);
   font-size: 0.8125rem;
 }
 
 .ev-paths > li.bad {
-  border-top-color: #c2412d;
+  background: color-mix(in srgb, #c2412d 7%, var(--surface));
 }
 
 .ev-paths-label {
