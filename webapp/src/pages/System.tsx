@@ -1,12 +1,17 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { ScrollCue } from '../components/ScrollCue'
 import { Explainer } from '../components/system/Explainers'
+import { LatencyStrip } from '../components/system/LatencyStrip'
 import { SystemMap } from '../components/system/SystemMap'
 import { usePanZoom, zoomAt } from '../components/system/usePanZoom'
 import '../components/system/system.css'
-import { FULL, LAYERS, NODES, PATHS, type Box, type PathId, type SysStep } from '../data/system'
+import type { SystemCanvasApi } from '../components/three/SystemCanvas'
+import { canUse3d } from '../components/three/support'
+import { FULL, LAYERS, NODES, PATHS, type Box, type NodeId, type PathId, type SysStep } from '../data/system'
 import { useDocumentTitle } from '../hooks/useDocumentTitle'
+
+const SystemCanvas = lazy(() => import('../components/three/SystemCanvas'))
 
 /** Where the camera looks for each part of the system. */
 const BOXES: Record<string, Box> = {
@@ -113,12 +118,30 @@ export function System() {
 
   const step = index >= 0 ? steps[index] : undefined
   // boxFor returns shared constants, so the camera only moves when the layer changes.
-  const camera = useCamera(boxFor(step))
+  const target = boxFor(step)
+  const camera = useCamera(target)
   const svgRef = useRef<SVGSVGElement>(null)
   usePanZoom(svgRef, camera.box, camera.move)
+
+  // The 3D map takes over from the flat one once it has drawn; without WebGL, or with less motion asked for, the flat one stays.
+  const [use3d] = useState(canUse3d)
+  const [glReady, setGlReady] = useState(false)
+  const [glFree, setGlFree] = useState(false)
+  const gl = useRef<SystemCanvasApi | null>(null)
+  const free = glReady ? glFree : camera.free
+
   const zoom = (k: number) => {
+    if (glReady) return gl.current?.zoom(k)
     const el = svgRef.current
     if (el) camera.move(zoomAt(camera.box, el.getBoundingClientRect(), k))
+  }
+  const recenter = () => (glReady ? gl.current?.recenter() : camera.recenter())
+
+  /** Scrolls a step's card to the middle of the screen, which makes it the current step. */
+  const jumpTo = (i: number) => cardRefs.current[i]?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  const pick = (id: NodeId) => {
+    const i = steps.findIndex((s) => s.at === id)
+    if (i >= 0) jumpTo(i)
   }
 
   const elapsed = steps.slice(0, index + 1).reduce((s, x) => s + x.ms, 0)
@@ -244,14 +267,31 @@ export function System() {
 
         <div className="sys-tour-stage">
           <div className="sys-tour-map">
+            {use3d && (
+              <div className={`sys-gl${glReady ? ' on' : ''}`}>
+                <Suspense fallback={null}>
+                  <SystemCanvas
+                    path={path}
+                    steps={steps}
+                    index={index}
+                    box={target}
+                    api={gl}
+                    onFree={setGlFree}
+                    onPick={pick}
+                    onReady={() => setGlReady(true)}
+                  />
+                </Suspense>
+              </div>
+            )}
             <SystemMap
               path={path}
               steps={steps}
               index={index}
               box={camera.box}
               svgRef={svgRef}
-              className="sys-map-tour"
+              className={`sys-map-tour${glReady ? ' is-replaced' : ''}`}
             />
+            <LatencyStrip steps={steps} index={index} onJump={jumpTo} />
             <dl className="sys-tour-clock">
               <div>
                 <dt>Elapsed</dt>
@@ -264,8 +304,15 @@ export function System() {
             </dl>
             {step && <span className="sys-tour-where">{step.title}</span>}
             <div className="sys-zoom" role="group" aria-label="Map view">
-              <span className="sys-zoom-mode" title="Drag to pan · Ctrl + scroll or pinch to zoom">
-                {camera.free ? 'Free view' : 'Following tour'}
+              <span
+                className="sys-zoom-mode"
+                title={
+                  glReady
+                    ? 'Drag to turn · Shift-drag to pan · Ctrl + scroll or pinch to zoom'
+                    : 'Drag to pan · Ctrl + scroll or pinch to zoom'
+                }
+              >
+                {free ? 'Free view' : 'Following tour'}
               </span>
               <button type="button" onClick={() => zoom(1 / 1.4)} aria-label="Zoom in" title="Zoom in">
                 +
@@ -275,8 +322,8 @@ export function System() {
               </button>
               <button
                 type="button"
-                onClick={camera.recenter}
-                disabled={!camera.free}
+                onClick={recenter}
+                disabled={!free}
                 aria-label="Recenter on the tour"
                 title="Recenter on the tour"
               >

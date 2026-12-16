@@ -2,7 +2,6 @@ import {
   FULL,
   LAYERS,
   NODES,
-  PATHS,
   REGION,
   REPLICA,
   TILE,
@@ -13,77 +12,8 @@ import {
   type SysStep,
 } from '../../data/system'
 import type { Ref } from 'react'
+import { hopPts, LANE_Y, LINKS, linkPts, RETURN_CHANNEL, SPARE_LINKS, toD } from './geometry'
 import { Envelope, NodeIcon } from './Icons'
-
-/** How far below the tile centre the label block ends. */
-const LABEL_BOTTOM = 58
-
-/** Links that share a corridor get their own vertical, so they don't draw on top of each other. */
-const MID_X: Record<string, number> = { 'rlb-webapp': 532, 'webapp-convdb': 548 }
-
-/** The KV cache pool sits below the replica; its link runs down the replica's right edge, clear of the decode loop. */
-const POOL_X = 1238
-const TO_POOL = `M ${NODES.kvcache.cx + TILE} ${NODES.kvcache.cy} H ${POOL_X} V ${NODES.kvpool.cy} H ${NODES.kvpool.cx + TILE}`
-const FROM_POOL = `M ${NODES.kvpool.cx + TILE} ${NODES.kvpool.cy} H ${POOL_X} V ${NODES.kvcache.cy} H ${NODES.kvcache.cx + TILE}`
-
-/** A connector between two nodes, leaving and entering icon tiles (or label blocks, for vertical links). */
-function link(a: NodeId, b: NodeId) {
-  if (a === 'kvcache' && b === 'kvpool') return TO_POOL
-  if (a === 'kvpool' && b === 'kvcache') return FROM_POOL
-  const A = NODES[a]
-  const B = NODES[b]
-  if (Math.abs(A.cx - B.cx) < 4) {
-    return B.cy > A.cy
-      ? `M ${A.cx} ${A.cy + LABEL_BOTTOM} V ${B.cy - TILE}`
-      : `M ${A.cx} ${A.cy - TILE} V ${B.cy + LABEL_BOTTOM}`
-  }
-  if (Math.abs(A.cy - B.cy) < 4) {
-    const right = B.cx > A.cx
-    return `M ${A.cx + (right ? TILE : -TILE)} ${A.cy} H ${B.cx + (right ? -TILE : TILE)}`
-  }
-  // Inside the replica, a short diagonal from corner to corner keeps clear of the labels and the return lane.
-  if (A.layer === 'gpu' && B.layer === 'gpu') {
-    const sx = Math.sign(B.cx - A.cx)
-    const sy = Math.sign(B.cy - A.cy)
-    return `M ${A.cx + sx * (TILE - 4)} ${A.cy + sy * (TILE - 4)} L ${B.cx - sx * (TILE - 4)} ${B.cy - sy * (TILE - 4)}`
-  }
-  const right = B.cx > A.cx
-  const x1 = A.cx + (right ? TILE : -TILE)
-  const x2 = B.cx + (right ? -TILE : TILE)
-  const mid = MID_X[`${a}-${b}`] ?? (x1 + x2) / 2
-  return `M ${x1} ${A.cy} H ${mid} V ${B.cy} H ${x2}`
-}
-
-/** Tokens leave the replica along a return channel between the second and third rows, back to the gateway. */
-const LANE_Y = 240
-const RETURN_CHANNEL = `M ${NODES.decode.cx} ${NODES.decode.cy - TILE} V ${LANE_Y} H ${NODES.gateway.cx} V ${NODES.gateway.cy - TILE}`
-
-/** The packet's route for a step: one link, the return channel, or several links joined through `via`. */
-function hopPath(step: SysStep) {
-  if (!step.from) return undefined
-  if (step.from === 'decode' && step.at === 'gateway') return RETURN_CHANNEL
-  const stops = [step.from, ...(step.via ?? []), step.at]
-  return stops
-    .slice(1)
-    .map((b, i) => link(stops[i], b))
-    .map((d, i) => (i ? d.replace(/^M/, 'L') : d))
-    .join(' ')
-}
-
-/** Every link used by either path, drawn once. */
-const LINKS = (() => {
-  const seen = new Set<string>()
-  const out: { a: NodeId; b: NodeId; only?: PathId }[] = []
-  for (const pid of ['web', 'api'] as PathId[])
-    for (const s of PATHS[pid].steps) {
-      if (!s.from || s.back) continue
-      const key = [s.from, s.at].sort().join('-')
-      if (seen.has(key)) continue
-      seen.add(key)
-      out.push({ a: s.from, b: s.at, only: NODES[s.from].only ?? NODES[s.at].only })
-    }
-  return out
-})()
 
 const LAYER_ORDER: Layer[] = ['client', 'edge', 'front', 'routing', 'gpu', 'services']
 
@@ -110,7 +40,8 @@ export function SystemMap({
   const firstDecode = steps.findIndex((s) => s.at === 'decode' && s.anim !== 'kvtransfer')
   const lastDecode = steps.findLastIndex((s) => s.at === 'decode')
   const decoding = index >= firstDecode && index <= lastDecode
-  const packetPath = step ? hopPath(step) : undefined
+  const hop = step ? hopPts(step) : undefined
+  const packetPath = hop && toD(hop)
   const off = (only?: PathId) => only !== undefined && only !== path
 
   return (
@@ -167,11 +98,12 @@ export function SystemMap({
 
       {/* Links */}
       {LINKS.map((l) => (
-        <path key={`${l.a}-${l.b}`} d={link(l.a, l.b)} className={`sys-link ${off(l.only) ? 'off' : ''}`} />
+        <path key={`${l.a}-${l.b}`} d={toD(linkPts(l.a, l.b))} className={`sys-link ${off(l.only) ? 'off' : ''}`} />
       ))}
-      <path d={`M 834 290 H 932 V ${NODES.replica1.cy} H ${NODES.replica1.cx - TILE}`} className="sys-link faint" />
-      <path d={`M 834 290 H 932 V ${NODES.replica3.cy} H ${NODES.replica3.cx - TILE}`} className="sys-link faint" />
-      <path d={RETURN_CHANNEL} className={`sys-return ${step?.back ? 'on' : ''}`} />
+      {SPARE_LINKS.map((pts, i) => (
+        <path key={i} d={toD(pts)} className="sys-link faint" />
+      ))}
+      <path d={toD(RETURN_CHANNEL)} className={`sys-return ${step?.back ? 'on' : ''}`} />
       <text x={862} y={LANE_Y - 6} className="sys-lane-label">
         return channel
       </text>

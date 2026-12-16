@@ -1,0 +1,178 @@
+/* The /system map in 3D: labels over the scene, the hover card and the legend. Colours per layer come from system.css. */
+
+.sys3d canvas {
+  cursor: grab;
+  /* One finger still scrolls the page (which drives the tour); two fingers pinch and pan the map. */
+  touch-action: pan-y;
+}
+
+.sys3d.dragging canvas {
+  cursor: grabbing;
+}
+
+.sys3d .three-label > span {
+  transform: translate(-50%, -100%) scale(var(--sys3d-s, 1));
+  transform-origin: 50% 100%;
+  text-align: center;
+  transition: opacity 0.35s var(--ease);
+}
+
+.sys3d .sys3d-node > span {
+  transform: translate(-50%, 0) scale(var(--sys3d-s, 1));
+  transform-origin: 50% 0;
+}
+
+.sys3d-node > span {
+  padding: 2px 7px 3px;
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--bg) 72%, transparent);
+}
+
+.sys3d-node b {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text);
+  transition: color 0.25s var(--ease);
+}
+
+.sys3d-node small {
+  display: block;
+  font-size: 9.5px;
+  color: var(--muted);
+}
+
+.sys3d-node.idle > span {
+  opacity: 0.7;
+}
+
+.sys3d-node.off > span {
+  opacity: 0.18;
+}
+
+.sys3d-node.active > span,
+.sys3d-node.hover > span {
+  background: color-mix(in srgb, var(--lc-bg) 85%, transparent);
+  opacity: 1;
+}
+
+.sys3d-node.active b,
+.sys3d-node.hover b {
+  color: var(--lc);
+}
+
+.sys3d .three-label.shut > span {
+  opacity: 0;
+}
+
+.sys3d-zone > span {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.sys3d-zone.left > span {
+  transform: translate(0, -100%) scale(var(--sys3d-s, 1));
+  transform-origin: 0 100%;
+}
+
+.sys3d-zone.chassis > span {
+  color: var(--memory);
+}
+
+.sys3d-zone.lane > span {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+  color: var(--accent);
+  opacity: 0.7;
+}
+
+.sys3d-zone.lane.on > span {
+  opacity: 1;
+}
+
+/* What a hovered node is, and what clicking it does. */
+.sys3d-tip {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 240px;
+  padding: 10px 14px 11px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--lc);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  backdrop-filter: blur(6px);
+  font-size: 0.8125rem;
+  pointer-events: none;
+}
+
+.sys3d-tip strong {
+  font-size: 0.9375rem;
+}
+
+.sys3d-tip-layer {
+  font-size: 0.625rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--lc);
+}
+
+.sys3d-tip-act {
+  margin-top: 4px;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.sys3d-legend {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 0;
+  padding: 8px 12px;
+  list-style: none;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-2) 88%, transparent);
+  backdrop-filter: blur(6px);
+  font-size: 0.6875rem;
+  color: var(--muted);
+  pointer-events: none;
+  transition: opacity 0.2s var(--ease);
+}
+
+.sys3d:has(.sys3d-tip) .sys3d-legend {
+  opacity: 0;
+}
+
+.sys3d-legend li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.sys3d-legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  background: var(--lc);
+}
+
+@media (max-width: 900px) {
+  .sys3d-legend {
+    display: none;
+  }
+  .sys3d-node small {
+    display: none;
+  }
+}

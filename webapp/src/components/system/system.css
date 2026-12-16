@@ -716,3 +716,91 @@
     animation: none;
   }
 }
+
+/* ─── 3D map and latency strip ────────────────────────────── */
+
+/* The 3D map fades in over the flat one, which then hides but stays mounted as the fallback. */
+.sys-gl {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.6s var(--ease);
+}
+
+.sys-gl.on {
+  opacity: 1;
+}
+
+.sys-map-tour.is-replaced {
+  visibility: hidden;
+}
+
+/* The whole request as one bar: a segment per step, sized by its time. */
+.sys-strip {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 58px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 7px 10px 9px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface-2) 88%, transparent);
+  backdrop-filter: blur(6px);
+}
+
+.sys-strip-caption {
+  font-size: 0.6875rem;
+  color: var(--muted);
+}
+
+.sys-strip-caption strong {
+  color: var(--text);
+}
+
+.sys-strip-bar {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+}
+
+.sys-strip-bar button {
+  flex-basis: 4px;
+  min-width: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: var(--lc);
+  opacity: 0.28;
+  cursor: pointer;
+  transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
+}
+
+.sys-strip-bar button.done {
+  opacity: 0.75;
+}
+
+.sys-strip-bar button.on {
+  opacity: 1;
+  transform: scaleY(1.5);
+}
+
+.sys-strip-bar button:hover {
+  opacity: 1;
+}
+
+.sys-strip-bar button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 900px) {
+  .sys-strip {
+    bottom: 52px;
+    padding: 5px 8px 6px;
+  }
+  .sys-strip-caption {
+    display: none;
+  }
+}
